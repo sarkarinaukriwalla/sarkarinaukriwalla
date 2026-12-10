@@ -1,0 +1,400 @@
+import csv
+import datetime
+import html
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import urllib.request
+
+SHEET_ID = "1osJT7eW2F4oNKXWtYcs4MAoZvGgoUZdZul-oJnLD0DE"
+SHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=0"
+BASE_URL = "https://sarkarinaukriwalla.com"
+JOBS_DIR = "jobs"
+INDEX_PATH = "index.html"
+SITEMAP_PATH = "sitemap.xml"
+TODAY_ISO = datetime.date.today().isoformat()
+
+
+def make_slug(text, used_slugs):
+    s = text.lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if not s:
+        s = "govt-job-update"
+    s = s[:80].strip("-")
+    base = s
+    idx = 2
+    while s in used_slugs:
+        s = f"{base}-{idx}"
+        idx += 1
+    used_slugs.add(s)
+    return s
+
+
+def parse_iso_date(date_str):
+    m = re.search(r"(\d{2})/(\d{2})/(\d{4})", date_str or "")
+    if m:
+        d, mo, y = m.groups()
+        return f"{y}-{mo}-{d}"
+    return None
+
+
+def esc(val):
+    return html.escape(str(val or "").strip(), quote=True)
+
+
+def render_eligibility_rows(elig_text, title, posts):
+    lines = [ln.strip() for ln in (elig_text or "").split("\n") if ln.strip()]
+    parsed_rows = []
+    for ln in lines:
+        if "|" in ln:
+            parts = [p.strip() for p in ln.split("|")]
+            if len(parts) >= 3:
+                parsed_rows.append((parts[0], parts[1], " | ".join(parts[2:])))
+                continue
+        parsed_rows.append((title, posts, ln))
+    if not parsed_rows:
+        parsed_rows.append((title, posts, "आधिकारिक अधिसूचना देखें।"))
+    out = []
+    for p_name, p_cnt, p_elig in parsed_rows:
+        out.append(
+            f'<tr class="border-b border-slate-200 hover:bg-slate-50">'
+            f'<td class="px-4 py-3 font-semibold text-slate-800">{esc(p_name)}</td>'
+            f'<td class="px-4 py-3 font-bold text-blue-700 whitespace-nowrap">{esc(p_cnt)}</td>'
+            f'<td class="px-4 py-3 text-slate-700">{esc(p_elig)}</td>'
+            f"</tr>"
+        )
+    return "\n".join(out)
+
+
+def build_job_schema(row, slug):
+    canonical = f"{BASE_URL}/jobs/{slug}/"
+    start_iso = parse_iso_date(row.get("Start Date")) or TODAY_ISO
+    valid_iso = parse_iso_date(row.get("Last Date")) or "2027-01-31"
+
+    breadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": row["Title"], "item": canonical},
+        ],
+    }
+
+    schemas = [breadcrumb]
+    if (row.get("Type") or "").strip().lower() == "job":
+        job_schema = {
+            "@context": "https://schema.org",
+            "@type": "JobPosting",
+            "title": row["Title"],
+            "description": f"{row['Title']} by {row['Department']}. Total Posts: {row['Total Posts']}. Qualification: {row['Qualification']}. Age Limit: {row['Age Limit']}. {row['Eligibility Details']}",
+            "datePosted": start_iso,
+            "validThrough": f"{valid_iso}T23:59:59+05:30",
+            "employmentType": "FULL_TIME",
+            "hiringOrganization": {
+                "@type": "Organization",
+                "name": row.get("Department") or "Government of India",
+                "sameAs": row.get("Action URL") or BASE_URL,
+            },
+            "jobLocation": {
+                "@type": "Place",
+                "address": {"@type": "PostalAddress", "addressCountry": "IN"},
+            },
+            "url": canonical,
+        }
+        schemas.append(job_schema)
+    return "\n".join(
+        f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>'
+        for s in schemas
+    )
+
+
+def build_static_page(row, slug, related_rows):
+    canonical = f"{BASE_URL}/jobs/{slug}/"
+    rtype = (row.get("Type") or "").strip().lower()
+    type_badge = (
+        "JOB" if rtype == "job" else
+        "ADMIT CARD" if rtype == "admit" else
+        "RESULT" if rtype == "result" else
+        "ANSWER KEY" if rtype == "answer_key" else
+        "SYLLABUS" if rtype == "syllabus" else "UPDATE"
+    )
+    cat_label = (
+        "लेटेस्ट जॉब्स (Latest Jobs)" if rtype == "job" else
+        "एडमिट कार्ड (Admit Card)" if rtype == "admit" else
+        "रिजल्ट (Results)" if rtype == "result" else
+        "उत्तर कुंजी (Answer Key)" if rtype == "answer_key" else
+        "सिलेबस (Syllabus)"
+    )
+
+    page_title = f"{row['Title']} ({row['Total Posts']}) - Last Date {row['Last Date']} | Sarkari Naukri Wala"
+    meta_desc = (
+        f"{row['Title']} - {row['Department']}. कुल पद: {row['Total Posts']}, "
+        f"योग्यता: {row['Qualification']}, आयु सीमा: {row['Age Limit']}, "
+        f"अंतिम तिथि: {row['Last Date']}। आधिकारिक PDF व डायरेक्ट लिंक सरकारी नौकरी वाला पर देखें।"
+    )
+    action_url = row.get("Action URL") or BASE_URL
+    notif_url = row.get("Notification URL") or action_url
+    schemas_html = build_job_schema(row, slug)
+    elig_rows_html = render_eligibility_rows(row.get("Eligibility Details"), row["Title"], row["Total Posts"])
+
+    related_html_items = []
+    for rel in related_rows:
+        related_html_items.append(
+            f'<a href="/jobs/{esc(rel["slug"])}/" class="block p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition">'
+            f'<div class="font-bold text-sm text-slate-900 line-clamp-2">{esc(rel["Title"])}</div>'
+            f'<div class="text-xs text-slate-500 mt-1">{esc(rel["Department"])} &bull; <span class="text-blue-700 font-semibold">{esc(rel["Total Posts"])}</span> &bull; अंतिम तिथि: {esc(rel["Last Date"])}</div>'
+            f"</a>"
+        )
+    related_block = "\n".join(related_html_items)
+
+    return f"""<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="googled735caed1590dc42" />
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d2847">
+  <title>{esc(page_title)}</title>
+  <meta name="description" content="{esc(meta_desc)}">
+  <meta name="keywords" content="{esc(row['Title'])}, {esc(row['Department'])}, {esc(row['Sector'])}, Sarkari Naukri Wala, Sarkari Naukari Wala, सरकारी नौकरी वाला, Latest Govt Jobs 2026">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{esc(canonical)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{esc(canonical)}">
+  <meta property="og:site_name" content="Sarkari Naukri Wala (सरकारी नौकरी वाला)">
+  <meta property="og:title" content="{esc(page_title)}">
+  <meta property="og:description" content="{esc(meta_desc)}">
+  <meta property="og:image" content="{BASE_URL}/icons/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(page_title)}">
+  <meta name="twitter:description" content="{esc(meta_desc)}">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Yantramanav:wght@500;700;900&display=swap" rel="stylesheet">
+  {schemas_html}
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <header class="bg-[#0d2847] text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5">
+        <img src="/icons/icon-192.png" alt="Sarkari Naukri Wala" class="w-9 h-9 rounded-lg bg-white p-0.5">
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-none">SARKARI NAUKRI WALA <span class="text-amber-400 text-xs">.COM</span></div>
+          <div class="text-[11px] text-blue-200">सरकारी नौकरी वाला - भारत का विश्वसनीय नौकरी पोर्टल</div>
+        </div>
+      </a>
+      <a href="/" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold whitespace-nowrap">होम पेज पर जाएं</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-blue-700 font-medium">होम</a>
+      <span>/</span>
+      <a href="/" class="hover:text-blue-700 font-medium">{esc(cat_label)}</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold">{esc(row['Title'])}</span>
+    </nav>
+
+    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">{esc(type_badge)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">{esc(row['Sector'])}</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">{esc(row['Title'])}</h1>
+      <p class="text-sm sm:text-base text-slate-600 font-medium mt-1.5">{esc(row['Department'])}</p>
+
+      <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+        <strong>संक्षिप्त अधिसूचना (Short Information):</strong> {esc(row['Department'])} द्वारा <strong>{esc(row['Title'])}</strong> के लिए आधिकारिक अधिसूचना जारी कर दी गई है। पात्र अभ्यर्थी निर्धारित अंतिम तिथि <strong>{esc(row['Last Date'])}</strong> से पहले आधिकारिक पोर्टल के माध्यम से आवेदन/जानकारी प्राप्त कर सकते हैं।
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100 text-center">
+          <div class="text-xs text-slate-500 font-semibold">कुल पद (Total Posts)</div>
+          <div class="text-base sm:text-lg font-extrabold text-blue-800 mt-1">{esc(row['Total Posts'])}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100 text-center">
+          <div class="text-xs text-slate-500 font-semibold">अंतिम तिथि (Last Date)</div>
+          <div class="text-base sm:text-lg font-extrabold text-rose-700 mt-1">{esc(row['Last Date'])}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+          <div class="text-xs text-slate-500 font-semibold">योग्यता (Qualification)</div>
+          <div class="text-sm sm:text-base font-extrabold text-emerald-800 mt-1">{esc(row['Qualification'])}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100 text-center">
+          <div class="text-xs text-slate-500 font-semibold">आयु सीमा (Age Limit)</div>
+          <div class="text-sm sm:text-base font-extrabold text-amber-900 mt-1">{esc(row['Age Limit'])}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <div class="rounded-xl border border-blue-200 overflow-hidden">
+          <div class="bg-blue-700 text-white px-4 py-2.5 font-bold text-sm">महत्वपूर्ण तिथियां (Important Dates)</div>
+          <div class="p-4 space-y-2 text-sm">
+            <div class="flex justify-between gap-2 border-b border-slate-100 pb-2"><span class="text-slate-600">प्रारंभ तिथि (Start Date):</span><span class="font-bold text-slate-900">{esc(row['Start Date'])}</span></div>
+            <div class="flex justify-between gap-2 border-b border-slate-100 pb-2"><span class="text-slate-600">अंतिम तिथि (Last Date):</span><span class="font-bold text-rose-700">{esc(row['Last Date'])}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-slate-600">परीक्षा / चयन तिथि:</span><span class="font-bold text-blue-800">{esc(row['Exam Date'])}</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 overflow-hidden">
+          <div class="bg-amber-600 text-white px-4 py-2.5 font-bold text-sm">आवेदन शुल्क (Application Fee)</div>
+          <div class="p-4 space-y-2 text-sm">
+            <div class="font-bold text-slate-900">{esc(row['Application Fee'])}</div>
+            <div class="text-xs text-slate-600">शुल्क भुगतान (यदि लागू हो) आधिकारिक पोर्टल के माध्यम से ऑनलाइन नेट बैंकिंग, डेबिट/क्रेडिट कार्ड या UPI से करें।</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="mt-6">
+        <h2 class="bg-[#0d2847] text-white px-4 py-2.5 rounded-t-xl font-bold text-sm">पद विवरण एवं शैक्षणिक पात्रता (Vacancy &amp; Eligibility Details)</h2>
+        <div class="overflow-x-auto border border-t-0 border-slate-200 rounded-b-xl">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-2.5">पद का नाम (Post Name)</th>
+                <th class="px-4 py-2.5">कुल पद (Posts)</th>
+                <th class="px-4 py-2.5">योग्यता व विवरण (Eligibility)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {elig_rows_html}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="mt-6 rounded-xl border border-blue-200 overflow-hidden">
+        <div class="bg-blue-800 text-white px-4 py-2.5 font-bold text-sm">महत्वपूर्ण आधिकारिक लिंक (Important Official Links)</div>
+        <div class="p-4 space-y-3 bg-white">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">आधिकारिक आवेदन / पोर्टल लिंक (Direct Action Link)</div>
+              <div class="text-xs text-slate-500">सीधे आधिकारिक विभाग/भर्ती बोर्ड की वेबसाइट पर जाएं</div>
+            </div>
+            <a href="{esc(action_url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center whitespace-nowrap">यहाँ क्लिक करें (Click Here) &rarr;</a>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">आधिकारिक विज्ञापन (Official Notification PDF)</div>
+              <div class="text-xs text-slate-500">आवेदन करने से पहले विस्तृत नोटिफिकेशन अवश्य पढ़ें</div>
+            </div>
+            <a href="{esc(notif_url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm text-center whitespace-nowrap">नोटिफिकेशन देखें (Download PDF)</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-8 pt-6 border-t border-slate-200">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">संबंधित अन्य भर्तियां एवं अपडेट्स (Related Govt Jobs)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {related_block}
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="bg-[#0d2847] text-slate-300 text-xs py-6 mt-10">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>&copy; 2026 <a href="/" class="text-white font-bold hover:underline">Sarkari Naukri Wala (सरकारी नौकरी वाला)</a>. All Rights Reserved.</div>
+      <div>सभी लिंक आधिकारिक सरकारी वेबसाइटों से सत्यापित हैं।</div>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def fetch_csv_rows(local_csv=None):
+    if local_csv and os.path.exists(local_csv):
+        with open(local_csv, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    req = urllib.request.Request(SHEET_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        text = resp.read().decode("utf-8")
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def main():
+    local_csv = sys.argv[1] if len(sys.argv) > 1 else None
+    all_rows = fetch_csv_rows(local_csv)
+
+    active_rows = [
+        r for r in all_rows
+        if (r.get("Status") or "").strip().lower() == "active" and (r.get("Title") or "").strip()
+    ]
+    used_slugs = set()
+    for r in active_rows:
+        r["slug"] = make_slug(r["Title"], used_slugs)
+
+    if os.path.exists(JOBS_DIR):
+        shutil.rmtree(JOBS_DIR)
+    os.makedirs(JOBS_DIR, exist_ok=True)
+
+    newest_first = list(reversed(active_rows))
+    for r in newest_first:
+        same_sector = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Sector") == r.get("Sector")]
+        others = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Sector") != r.get("Sector")]
+        related = (same_sector + others)[:6]
+
+        page_dir = os.path.join(JOBS_DIR, r["slug"])
+        os.makedirs(page_dir, exist_ok=True)
+        with open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(build_static_page(r, r["slug"], related))
+
+    with open(INDEX_PATH, encoding="utf-8") as f:
+        idx_html = f.read()
+
+    seo_links_marker = "<!-- SEO_STATIC_JOBS_INDEX -->"
+    top_links = "\n".join(
+        f'<a href="/jobs/{esc(r["slug"])}/" class="hover:text-amber-300 underline decoration-slate-600">{esc(r["Title"])}</a>'
+        for r in newest_first[:40]
+    )
+    seo_block = (
+        f"\n{seo_links_marker}\n"
+        f'<div class="max-w-7xl mx-auto px-4 pt-4 pb-2 border-t border-slate-700/60 mt-4 text-[11px] text-slate-300">\n'
+        f'  <div class="font-bold text-amber-400 mb-2">ताज़ा सरकारी भर्तियां व अपडेट्स (Latest Govt Jobs Direct Pages):</div>\n'
+        f'  <div class="flex flex-wrap gap-x-4 gap-y-1.5">{top_links}</div>\n'
+        f"</div>\n"
+    )
+    if seo_links_marker in idx_html:
+        idx_html = re.sub(r"<!-- SEO_STATIC_JOBS_INDEX -->.*?</footer>", seo_block + "</footer>", idx_html, flags=re.S)
+    elif "</footer>" in idx_html:
+        idx_html = idx_html.replace("</footer>", seo_block + "</footer>", 1)
+
+    with open(INDEX_PATH, "w", encoding="utf-8") as f:
+        f.write(idx_html)
+
+    existing_urls = []
+    if os.path.exists(SITEMAP_PATH):
+        with open(SITEMAP_PATH, encoding="utf-8") as f:
+            old_sm = f.read()
+        for loc in re.findall(r"<loc>(.*?)</loc>", old_sm):
+            if "/jobs/" not in loc and loc not in (f"{BASE_URL}/", "https://www.sarkarinaukriwalla.com/"):
+                existing_urls.append(loc)
+
+    sm_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        f'  <url><loc>{BASE_URL}/</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>',
+    ]
+    for loc in existing_urls:
+        sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>')
+    for r in newest_first:
+        prio = "0.9" if (r.get("Highlight") or "").strip().upper() == "TRUE" else "0.8"
+        sm_lines.append(f'  <url><loc>{BASE_URL}/jobs/{esc(r["slug"])}/</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>daily</changefreq><priority>{prio}</priority></url>')
+    sm_lines.append("</urlset>")
+
+    with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
+        f.write("\n".join(sm_lines))
+
+    print(f"SEO build complete: {len(newest_first)} static job pages + sitemap.xml updated.")
+
+
+if __name__ == "__main__":
+    main()
