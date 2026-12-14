@@ -1,3 +1,2 @@
 [build]
-  command = "python3 build_seo.py"
   publish = "."
