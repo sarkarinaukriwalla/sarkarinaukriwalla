@@ -69,10 +69,65 @@ def render_eligibility_rows(elig_text, title, posts):
     return "\n".join(out)
 
 
+def infer_job_location(row):
+    text = f"{row.get('Sector', '')} {row.get('Department', '')} {row.get('Title', '')}".lower()
+    rules = [
+        (["varanasi", "sarnath", "cihts"], ("Official Campus / Recruitment Office, Sarnath", "Varanasi", "Uttar Pradesh", "221007")),
+        (["prayagraj", "allahabad"], ("Official Recruitment Office, Prayagraj", "Prayagraj", "Uttar Pradesh", "211001")),
+        (["noida", "greater noida"], ("Official Recruitment Office, Noida", "Noida", "Uttar Pradesh", "201301")),
+        (["uttar pradesh", "uppsc", "upessc", "upsssc", "lucknow", " up ", "up govt", "/ up"], ("Secretariat / Recruitment Bhawan, Lucknow", "Lucknow", "Uttar Pradesh", "226001")),
+        (["mumbai", "iit bombay", "barc", "rbi ", "nabard", "sebi"], ("Official Recruitment Office, Mumbai", "Mumbai", "Maharashtra", "400001")),
+        (["pune", "maharashtra", "mpsc"], ("Official Recruitment Office, Pune", "Pune", "Maharashtra", "411001")),
+        (["bihar", "bpsc", "bssc", "patna"], ("Secretariat / Recruitment Office, Patna", "Patna", "Bihar", "800001")),
+        (["rajasthan", "rpsc", "rssb", "rsmssb", "jaipur"], ("Secretariat / Recruitment Office, Jaipur", "Jaipur", "Rajasthan", "302001")),
+        (["madhya pradesh", "mppsc", "mpesb", "bhopal"], ("Secretariat / Recruitment Office, Bhopal", "Bhopal", "Madhya Pradesh", "462001")),
+        (["haryana", "hssc", "hpsc", "panipat", "gurugram", "hisar"], ("Recruitment Office, Panchkula", "Panchkula", "Haryana", "134109")),
+        (["punjab", "ppsc", "psssb", "ludhiana", "amritsar"], ("Recruitment Office, Chandigarh", "Chandigarh", "Punjab", "160001")),
+        (["himachal", "hppsc", "hprca", "shimla"], ("Recruitment Office, Shimla", "Shimla", "Himachal Pradesh", "171001")),
+        (["uttarakhand", "ukpsc", "uksssc", "dehradun"], ("Recruitment Office, Dehradun", "Dehradun", "Uttarakhand", "248001")),
+        (["jammu", "kashmir", "jkssb", "jkpsc", "srinagar"], ("Recruitment Office, Jammu", "Jammu", "Jammu and Kashmir", "180001")),
+        (["gujarat", "gpsc", "gsssb", "gandhinagar", "ahmedabad"], ("Recruitment Office, Gandhinagar", "Gandhinagar", "Gujarat", "382010")),
+        (["west bengal", "wbpsc", "wbprb", "kolkata"], ("Recruitment Office, Kolkata", "Kolkata", "West Bengal", "700001")),
+        (["tamil nadu", "tnpsc", "chennai", "neyveli", "nlc"], ("Recruitment Office, Chennai", "Chennai", "Tamil Nadu", "600001")),
+        (["telangana", "tgpsc", "tslprb", "hyderabad"], ("Recruitment Office, Hyderabad", "Hyderabad", "Telangana", "500001")),
+        (["andhra pradesh", "appsc", "vijayawada", "amaravati"], ("Recruitment Office, Vijayawada", "Vijayawada", "Andhra Pradesh", "520001")),
+        (["karnataka", "kpsc", "bengaluru", "bangalore"], ("Recruitment Office, Bengaluru", "Bengaluru", "Karnataka", "560001")),
+        (["kerala", "thiruvananthapuram"], ("Recruitment Office, Thiruvananthapuram", "Thiruvananthapuram", "Kerala", "695001")),
+        (["odisha", "opsc", "ossc", "bhubaneswar"], ("Recruitment Office, Bhubaneswar", "Bhubaneswar", "Odisha", "751001")),
+        (["assam", "apsc", "guwahati"], ("Recruitment Office, Guwahati", "Guwahati", "Assam", "781001")),
+        (["chhattisgarh", "cgpsc", "raipur"], ("Recruitment Office, Raipur", "Raipur", "Chhattisgarh", "492001")),
+        (["jharkhand", "jpsc", "jssc", "ranchi"], ("Recruitment Office, Ranchi", "Ranchi", "Jharkhand", "834001")),
+        (["goa", "panaji"], ("Recruitment Office, Panaji", "Panaji", "Goa", "403001")),
+        (["meghalaya", "shillong"], ("Recruitment Office, Shillong", "Shillong", "Meghalaya", "793001")),
+        (["delhi", "dsssb", "ndmc", "ncmei", "jnu", "jamia", "aiims"], ("Official Recruitment Headquarters, New Delhi", "New Delhi", "Delhi", "110001")),
+    ]
+    for keywords, loc in rules:
+        if any(k in text for k in keywords):
+            return loc
+    return ("All India / Central Recruitment Headquarters", "New Delhi", "Delhi", "110001")
+
+
+def infer_base_salary(row):
+    text = f"{row.get('Title', '')} {row.get('Sector', '')} {row.get('Qualification', '')}".lower()
+    if any(k in text for k in ["apprentice", "intern", "trainee stipend"]):
+        return 9000, 15000
+    if any(k in text for k in ["professor", "faculty", "senior resident", "scientist", "civil judge", "judicial", "medical officer", "executive", "manager", "group a", "upsc"]):
+        return 56100, 177500
+    if any(k in text for k in ["engineer", "je ", "sub inspector", "si ", "po ", "officer", "teacher", "tgt", "pgt", "prt", "lecturer", "assistant professor"]):
+        return 35400, 112400
+    if any(k in text for k in ["clerk", "ldc", "udc", "assistant", "stenographer", "pharmacist", "nurse", "technician", "aso"]):
+        return 25500, 81100
+    if any(k in text for k in ["mts", "group d", "constable", "peon", "helper", "attendant", "driver"]):
+        return 18000, 56900
+    return 21700, 69100
+
+
 def build_job_schema(row, slug):
     canonical = f"{BASE_URL}/jobs/{slug}/"
     start_iso = parse_iso_date(row.get("Start Date")) or TODAY_ISO
     valid_iso = parse_iso_date(row.get("Last Date")) or "2027-01-31"
+    street, locality, region, postal = infer_job_location(row)
+    min_sal, max_sal = infer_base_salary(row)
 
     breadcrumb = {
         "@context": "https://schema.org",
@@ -100,7 +155,24 @@ def build_job_schema(row, slug):
             },
             "jobLocation": {
                 "@type": "Place",
-                "address": {"@type": "PostalAddress", "addressCountry": "IN"},
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": street,
+                    "addressLocality": locality,
+                    "addressRegion": region,
+                    "postalCode": postal,
+                    "addressCountry": "IN",
+                },
+            },
+            "baseSalary": {
+                "@type": "MonetaryAmount",
+                "currency": "INR",
+                "value": {
+                    "@type": "QuantitativeValue",
+                    "minValue": min_sal,
+                    "maxValue": max_sal,
+                    "unitText": "MONTH",
+                },
             },
             "url": canonical,
         }
