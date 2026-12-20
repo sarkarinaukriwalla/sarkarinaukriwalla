@@ -535,6 +535,159 @@ def fetch_csv_rows(local_csv=None):
     return list(csv.DictReader(io.StringIO(text)))
 
 
+
+
+# ---------------------------------------------------------------------------
+# ADSENSE-READY STANDALONE STATIC LEGAL & INFO PAGES
+# ---------------------------------------------------------------------------
+LEGAL_STATIC_PAGES = [
+    {
+        "slug": "about-us",
+        "title": "हमारे बारे में (About Us) — Sarkari Naukri Wala",
+        "desc": "Sarkari Naukri Wala (सरकारी नौकरी वाला) के बारे में जानें — भारत का तेज़ और विश्वसनीय सरकारी नौकरी, एडमिट कार्ड, रिजल्ट व सिलेबस पोर्टल।",
+        "body": """
+          <p><strong>Sarkari Naukri Wala (सरकारी नौकरी वाला)</strong> (<strong>sarkarinaukriwalla.com</strong>) भारत के प्रतियोगी परीक्षाओं की तैयारी करने वाले छात्रों के लिए बनाया गया एक समर्पित, तेज़ और विश्वसनीय सूचना पोर्टल है।</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">हमारा उद्देश्य (Our Mission)</h2>
+          <p>हमारा लक्ष्य देश के हर कोने के विद्यार्थियों तक केंद्र सरकार (SSC, UPSC, Railway, IBPS, SBI, Defence, PSU) तथा सभी 28 राज्यों व केंद्र शासित प्रदेशों की ताज़ा भर्तियां, एडमिट कार्ड, उत्तर कुंजी, रिजल्ट और परीक्षा सिलेबस सरल हिंदी व अंग्रेजी भाषा में पहुँचाना है।</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">हमारी मुख्य विशेषताएं</h2>
+          <ul class="list-disc list-inside space-y-1.5">
+            <li>सीधे आधिकारिक सरकारी वेबसाइटों (.gov.in, .nic.in, .bank.in) और मूल विज्ञापन PDF के लिंक।</li>
+            <li>All India बनाम State Domicile पात्रता की साफ़ जानकारी सबसे ऊपर।</li>
+            <li>आयु कैलकुलेटर, राज्यवार फ़िल्टर और मॉडल अभ्यास सेट (Verified Practice Set PDF)।</li>
+            <li>बिना किसी भ्रामक रीडायरेक्ट के साफ़-सुथरा मोबाइल-फ्रेंडली अनुभव।</li>
+          </ul>
+          <p class="pt-2">यह पोर्टल शैक्षिक मंच <strong>Sarkari Pathshala</strong> की पहल से छात्रों की सहायता के लिए संचालित किया जाता है।</p>
+        """,
+    },
+    {
+        "slug": "privacy-policy",
+        "title": "गोपनीयता नीति (Privacy Policy) — Sarkari Naukri Wala",
+        "desc": "Sarkari Naukri Wala (sarkarinaukriwalla.com) की आधिकारिक Privacy Policy — कुकीज़, Google AdSense DART cookie और डेटा सुरक्षा नीति।",
+        "body": """
+          <p><strong>Effective Date:</strong> December 2026 &nbsp;|&nbsp; <strong>Website:</strong> https://sarkarinaukriwalla.com/</p>
+          <p>At <strong>Sarkari Naukri Wala (सरकारी नौकरी वाला)</strong>, the privacy of our visitors is one of our main priorities. This Privacy Policy outlines the types of information collected and recorded by sarkarinaukriwalla.com and how we use it.</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">1. Log Files &amp; Non-Personal Information</h2>
+          <p>Like standard websites, we use log files that may record IP address, browser type, ISP, date/time stamp, and referring/exit pages for security and analytics. We do not collect Aadhaar numbers, bank credentials, or exam login passwords.</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">2. Cookies &amp; Web Storage</h2>
+          <p>We use browser storage and cookies to remember user preferences (such as filters and PWA settings) and improve page speed and user experience.</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">3. Google AdSense &amp; DoubleClick DART Cookie</h2>
+          <p>Google is a third-party vendor on our site. It may use cookies, including DART cookies, to serve ads to visitors based on their visits to sarkarinaukriwalla.com and other websites. Users may opt out of personalized advertising by visiting <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">https://policies.google.com/technologies/ads</a>.</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">4. External Official Links</h2>
+          <p>Our portal links directly to official government, bank, and PSU websites (.gov.in, .nic.in, .bank.in). Once you leave our site, our Privacy Policy no longer governs those external websites.</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">5. Consent &amp; Updates</h2>
+          <p>By using our website, you consent to our Privacy Policy. Any updates to this policy will be published directly on this page.</p>
+        """,
+    },
+    {
+        "slug": "terms",
+        "title": "नियम एवं शर्तें (Terms &amp; Conditions) — Sarkari Naukri Wala",
+        "desc": "Sarkari Naukri Wala (sarkarinaukriwalla.com) के उपयोग के नियम एवं शर्तें।",
+        "body": """
+          <p><strong>Sarkari Naukri Wala (sarkarinaukriwalla.com)</strong> का उपयोग करके आप नीचे दी गई शर्तों से सहमत होते हैं:</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">1. सूचनात्मक उपयोग</h2>
+          <p>इस वेबसाइट पर प्रकाशित सभी भर्ती अपडेट, परीक्षा तिथियाँ, एडमिट कार्ड, उत्तर कुंजी और अभ्यास सामग्री केवल शैक्षिक एवं सूचनात्मक उद्देश्य के लिए हैं।</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">2. आवेदन से पूर्व पुष्टि</h2>
+          <p>किसी भी परीक्षा का फॉर्म भरने, शुल्क जमा करने या यात्रा करने से पहले कृपया संबंधित भर्ती बोर्ड की आधिकारिक वेबसाइट और मूल अधिसूचना PDF से सभी जानकारी अवश्य सत्यापित करें।</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">3. बौद्धिक संपदा (Content &amp; PDFs)</h2>
+          <p>वेबसाइट पर बनाए गए मॉडल अभ्यास सेट PDF और लेख Sarkari Naukri Wala के शैक्षिक उपयोग के लिए हैं; बिना अनुमति इन्हें व्यावसायिक रूप से पुनः बेचने की अनुमति नहीं है।</p>
+          <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">4. बाहरी लिंक्स</h2>
+          <p>बाहरी सरकारी पोर्टलों के डाउन होने, लिंक बदलने या तकनीकी बदलाव के लिए हमारी वेबसाइट उत्तरदायी नहीं होगी।</p>
+        """,
+    },
+    {
+        "slug": "disclaimer",
+        "title": "अस्वीकरण (Disclaimer) — Sarkari Naukri Wala",
+        "desc": "Sarkari Naukri Wala एक स्वतंत्र शैक्षिक सूचना पोर्टल है, कोई सरकारी संस्था नहीं।",
+        "body": """
+          <p><strong>महत्वपूर्ण अस्वीकरण (Non-Government Entity Disclaimer):</strong></p>
+          <p><strong>Sarkari Naukri Wala (सरकारी नौकरी वाला)</strong> — <strong>sarkarinaukriwalla.com</strong> — <strong>कोई सरकारी वेबसाइट, सरकारी विभाग या भर्ती बोर्ड नहीं है</strong>, और न ही किसी सरकारी संस्था से संबद्ध होने का दावा करता है।</p>
+          <p>यह एक स्वतंत्र शैक्षिक एवं सूचना पोर्टल है जो विभिन्न आधिकारिक सरकारी पोर्टलों (.gov.in, .nic.in, .bank.in, PSU वेबसाइट्स) से सार्वजनिक रूप से जारी भर्ती अधिसूचनाओं, एडमिट कार्ड, रिजल्ट और उत्तर कुंजी की जानकारी एक स्थान पर सरल भाषा में प्रस्तुत करता है।</p>
+          <p>वेबसाइट पर उपलब्ध <em>Practice Set / Model Paper PDF</em> केवल अभ्यास के लिए तैयार किए गए मॉडल प्रश्न-पत्र हैं, इन्हें किसी आयोग का आधिकारिक पिछला प्रश्न-पत्र (Official PYQ) न माना जाए जब तक स्पष्ट रूप से अंकित न हो।</p>
+          <p>हम जानकारी को यथासंभव सटीक रखने का पूरा प्रयास करते हैं, किंतु किसी भी अनजाने त्रुटि या तिथि बदलाव के लिए अंतिम निर्णय आधिकारिक सरकारी अधिसूचना का ही मान्य होगा।</p>
+        """,
+    },
+    {
+        "slug": "contact-us",
+        "title": "संपर्क सूत्र (Contact Us) — Sarkari Naukri Wala",
+        "desc": "Sarkari Naukri Wala टीम से संपर्क करें — सुझाव, लिंक सुधार या विज्ञापन पूछताछ।",
+        "body": """
+          <p>यदि आपको किसी भर्ती विज्ञापन, लिंक सुधार, अभ्यास सेट PDF, या वेबसाइट से संबंधित कोई सुझाव या प्रश्न है, तो आप नीचे दिए गए माध्यमों से हमसे संपर्क कर सकते हैं:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-extrabold text-[#0d2847]">पोर्टल व वेबसाइट</div>
+              <div>Sarkari Naukri Wala (सरकारी नौकरी वाला)</div>
+              <div><a href="https://sarkarinaukriwalla.com/" class="text-blue-700 underline">https://sarkarinaukriwalla.com/</a></div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-extrabold text-[#0d2847]">आधिकारिक सोशल मीडिया</div>
+              <div>Instagram: <a href="https://www.instagram.com/sarkarinaukriwalla/" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">@sarkarinaukriwalla</a></div>
+              <div>Facebook: <a href="https://www.facebook.com/share/1JCiSkb7uX/" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline">Sarkari Naukri Wala Page</a></div>
+            </div>
+          </div>
+          <p><strong>शैक्षिक सहयोगी:</strong> Sarkari Pathshala (YouTube Educational Channel)</p>
+          <p><strong>सामान्य प्रतिक्रिया समय:</strong> 24 से 48 कार्य घंटों के भीतर।</p>
+        """,
+    },
+]
+
+
+def generate_legal_pages():
+    urls = []
+    for p in LEGAL_STATIC_PAGES:
+        page_dir = os.path.join(BASE_DIR, p["slug"])
+        os.makedirs(page_dir, exist_ok=True)
+        canonical = f"{BASE_URL}/{p['slug']}/"
+        nav_links = " ".join(
+            f'<a href="/{esc(x["slug"])}/" class="px-3 py-1 rounded-full text-xs font-bold '
+            f'{"bg-amber-500 text-white" if x["slug"] == p["slug"] else "bg-slate-100 text-slate-700 hover:bg-slate-200"}">'
+            f'{esc(x["slug"].replace("-", " ").title())}</a>'
+            for x in LEGAL_STATIC_PAGES
+        )
+        page_html = f"""<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{p['title']}</title>
+  <meta name="description" content="{esc(p['desc'])}">
+  <link rel="canonical" href="{canonical}">
+  <meta name="robots" content="index, follow">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <header class="bg-[#0d2847] text-white shadow">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <a href="/" class="font-extrabold text-lg text-amber-400">Sarkari Naukri Wala</a>
+      <a href="/" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg">&larr; होमपेज</a>
+    </div>
+  </header>
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="flex flex-wrap gap-2 mb-5">{nav_links}</div>
+    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4 leading-relaxed text-sm sm:text-base">
+      <h1 class="text-2xl sm:text-3xl font-black text-[#0d2847] border-b border-slate-200 pb-3">{p['title']}</h1>
+      {p['body']}
+    </article>
+  </main>
+  <footer class="bg-[#0d2847] text-slate-300 text-xs py-6 mt-10">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>&copy; 2026 <a href="/" class="text-white font-bold hover:underline">Sarkari Naukri Wala</a></div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/about-us/" class="hover:text-amber-300">About Us</a>
+        <a href="/privacy-policy/" class="hover:text-amber-300">Privacy Policy</a>
+        <a href="/terms/" class="hover:text-amber-300">Terms</a>
+        <a href="/disclaimer/" class="hover:text-amber-300">Disclaimer</a>
+        <a href="/contact-us/" class="hover:text-amber-300">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>"""
+        with open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(page_html)
+        urls.append(canonical)
+    return urls
+
+
 def main():
     local_csv = sys.argv[1] if len(sys.argv) > 1 else None
     all_rows = fetch_csv_rows(local_csv)
@@ -569,6 +722,7 @@ def main():
     with open(INDEX_PATH, encoding="utf-8") as f:
         idx_html = f.read()
 
+    legal_urls = generate_legal_pages()
     seo_links_marker = "<!-- SEO_STATIC_JOBS_INDEX -->"
     top_jobs = [r for r in newest_first if (r.get("Type") or "").strip().lower() == "job"][:30]
     top_results = [r for r in newest_first if (r.get("Type") or "").strip().lower() in ("result", "admit", "answer_key")][:20]
@@ -592,6 +746,14 @@ def main():
         f'    <div class="font-bold text-emerald-400 mb-1.5">ताज़ा रिजल्ट, एडमिट कार्ड व उत्तर कुंजी (Latest Results &amp; Admit Cards):</div>\n'
         f'    <div class="flex flex-wrap gap-x-4 gap-y-1.5">{result_links}</div>\n'
         f'  </div>\n'
+        f'  <div class="pt-2 border-t border-slate-700/40 flex flex-wrap gap-x-4 gap-y-1 text-slate-300">' 
+        f'    <a href="/about-us/" class="hover:text-amber-300 underline">About Us</a>' 
+        f'    <a href="/privacy-policy/" class="hover:text-amber-300 underline">Privacy Policy</a>' 
+        f'    <a href="/terms/" class="hover:text-amber-300 underline">Terms &amp; Conditions</a>' 
+        f'    <a href="/disclaimer/" class="hover:text-amber-300 underline">Disclaimer</a>' 
+        f'    <a href="/contact-us/" class="hover:text-amber-300 underline">Contact Us</a>' 
+        f'  </div>\n'
+
         f"</div>\n"
     )
     if seo_links_marker in idx_html:
@@ -615,7 +777,10 @@ def main():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         f'  <url><loc>{BASE_URL}/</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>',
     ]
+    for loc in legal_urls:
+        sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
     for loc in existing_urls:
+        if loc in legal_urls: continue
         sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>')
     for r in newest_first:
         rtype = (r.get("Type") or "").strip().lower()
