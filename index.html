@@ -3269,6 +3269,95 @@
     const GOOGLE_SHEET_ID = "1osJT7eW2F4oNKXWtYcs4MAoZvGgoUZdZul-oJnLD0DE";
     const GOOGLE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:json`;
 
+
+    // Smart State & Eligibility Badge Resolver (fixes "अखिल भारतीय (Central)" showing on State/District jobs)
+    const STATE_MATCH_RULES = [
+      { key: 'Andhra Pradesh', label: 'आंध्र प्रदेश (AP)', re: /\bandhra pradesh\b|\bap\s+(?:police|psc|govt|court|hc)\b|\bappsc\b|\bslprb\s+ap\b/i },
+      { key: 'Arunachal Pradesh', label: 'अरुणाचल प्रदेश (AR)', re: /\barunachal pradesh\b|\bappsc\s*itanagar\b/i },
+      { key: 'Assam', label: 'असम (Assam)', re: /\bassam\b|\bapsc\b|\bguwahati\b|\bgmc\b/i },
+      { key: 'Bihar', label: 'बिहार (Bihar)', re: /\bbihar\b|\bbpsc\b|\bbssc\b|\bcsbc\b|\bpatna\b|\bbhagalpur\b|\bmunger\b/i },
+      { key: 'Chhattisgarh', label: 'छत्तीसगढ़ (CG)', re: /\bchhattisgarh\b|\bcgpsc\b|\bcgvyapam\b|\braipur\b|\bbilaspur\b/i },
+      { key: 'Goa', label: 'गोवा (Goa)', re: /\bgoa\b|\bgpsc\b/i },
+      { key: 'Gujarat', label: 'गुजरात (Gujarat)', re: /\bgujarat\b|\bgpsc\b|\bojas\b|\bkutch\b|\bbhuj\b|\bahmedabad\b|\bsurat\b|\bgandhinagar\b/i },
+      { key: 'Haryana', label: 'हरियाणा (Haryana)', re: /\bharyana\b|\bhssc\b|\bhpsc\b|\bpanchkula\b/i },
+      { key: 'Himachal Pradesh', label: 'हिमाचल प्रदेश (HP)', re: /\bhimachal pradesh\b|\bhppsc\b|\bhprca\b|\bshimla\b/i },
+      { key: 'Jharkhand', label: 'झारखंड (Jharkhand)', re: /\bjharkhand\b|\bjssc\b|\bjpsc\b|\branchi\b/i },
+      { key: 'Karnataka', label: 'कर्नाटक (Karnataka)', re: /\bkarnataka\b|\bkpsc\b|\bkea\b|\budupi\b|\bchikkaballapur\b|\bbengaluru\b|\bmysuru\b/i },
+      { key: 'Kerala', label: 'केरल (Kerala)', re: /\bkerala\b|\bkeralam\b|\bkerala\s+hc\b|\bthiruvananthapuram\b|\bkochi\b/i },
+      { key: 'Madhya Pradesh', label: 'मध्य प्रदेश (MP)', re: /\bmadhya pradesh\b|\bmppsc\b|\bmpesb\b|\bbhopal\b|\bindore\b|\bmp\s+(?:police|govt|hc)\b/i },
+      { key: 'Maharashtra', label: 'महाराष्ट्र (Maharashtra)', re: /\bmaharashtra\b|\bmpsc\b|\bmahatransco\b|\bmahadiscom\b|\bmahagenco\b|\bkotwal\b|\bmehsul sevak\b|\bmahsul sevak\b|\bpune\b|\bamravati\b|\bnashik\b|\bchandrapur\b|\bgondia\b|\bbhandara\b|\bgadchiroli\b|\bpurandar\b|\bmumbai\b/i },
+      { key: 'Manipur', label: 'मणिपुर (Manipur)', re: /\bmanipur\b|\bimphal\b/i },
+      { key: 'Meghalaya', label: 'मेघालय (Meghalaya)', re: /\bmeghalaya\b|\bshillong\b/i },
+      { key: 'Mizoram', label: 'मिजोरम (Mizoram)', re: /\bmizoram\b|\baizawl\b/i },
+      { key: 'Nagaland', label: 'नागालैंड (Nagaland)', re: /\bnagaland\b|\bkohima\b/i },
+      { key: 'Odisha', label: 'ओडिशा (Odisha)', re: /\bodisha\b|\bopsc\b|\bosssc\b|\bossc\b|\bbhubaneswar\b/i },
+      { key: 'Punjab', label: 'पंजाब (Punjab)', re: /\bpunjab\b|\bpsssb\b|\bppsc\b/i },
+      { key: 'Rajasthan', label: 'राजस्थान (Rajasthan)', re: /\brajasthan\b|\brpsc\b|\brsmssb\b|\brssb\b|\bjaipur\b/i },
+      { key: 'Sikkim', label: 'सिक्किम (Sikkim)', re: /\bsikkim\b|\bgangtok\b/i },
+      { key: 'Tamil Nadu', label: 'तमिलनाडु (Tamil Nadu)', re: /\btamil nadu\b|\btnpsc\b|\btnrd\b|\bchennai\b|\btn\s+(?:govt|police)\b/i },
+      { key: 'Telangana', label: 'तेलंगाना (Telangana)', re: /\btelangana\b|\btgpsc\b|\btspsc\b|\bhyderabad\b/i },
+      { key: 'Tripura', label: 'त्रिपुरा (Tripura)', re: /\btripura\b|\btpsc\b|\bagartala\b/i },
+      { key: 'Uttar Pradesh', label: 'उत्तर प्रदेश (UP)', re: /\buttar pradesh\b|\buppsc\b|\bupsssc\b|\bupprpb\b|\bupessc\b|\bup\s+(?:police|govt|anganwadi|sdma|court|hc)\b|\blucknow\b|\bprayagraj\b|\bsultanpur\b|\bmainpuri\b|\babvmu\b/i },
+      { key: 'Uttarakhand', label: 'उत्तराखंड (UK)', re: /\buttarakhand\b|\bukpsc\b|\buksssc\b|\bdehradun\b|\bnainital\b|\bubse\b/i },
+      { key: 'West Bengal', label: 'पश्चिम बंगाल (WB)', re: /\bwest bengal\b|\bwbpsc\b|\bwbprb\b|\bkolkata\b/i },
+      { key: 'Delhi', label: 'दिल्ली (Delhi)', re: /\bdelhi\b|\bdsssb\b|\bdelhi\s+police\b|\bdelhi\s+govt\b/i },
+      { key: 'Jammu and Kashmir', label: 'जम्मू और कश्मीर (J&K)', re: /\bjammu\b|\bkashmir\b|\bjkpsc\b|\bjkssb\b|\bj&k\b/i },
+      { key: 'Ladakh', label: 'लद्दाख (Ladakh)', re: /\bladakh\b|\bleh\b/i },
+      { key: 'Chandigarh', label: 'चंडीगढ़ (Chandigarh)', re: /\bchandigarh\b/i },
+      { key: 'Puducherry', label: 'पुडुचेरी (Puducherry)', re: /\bpuducherry\b|\bpondicherry\b/i },
+      { key: 'Andaman and Nicobar Islands', label: 'अंडमान एवं निकोबार (UT)', re: /\bandaman\b|\bnicobar\b/i },
+      { key: 'Lakshadweep', label: 'लक्षद्वीप (UT)', re: /\blakshadweep\b/i },
+      { key: 'Dadra and Nagar Haveli and Daman and Diu', label: 'दमन और दीव / DNH (UT)', re: /\bdaman\b|\bdiu\b|\bdadra\b/i }
+    ];
+
+    function detectStateKey(category = '', dept = '', title = '') {
+      const cat = String(category || '');
+      const combined = `${cat} ${dept || ''} ${title || ''}`;
+      // Explicit Central / All India sector takes priority unless it explicitly says State Govt
+      if (/\ball india\b/i.test(cat) && !/\bstate govt\b|\bstate psc\b/i.test(cat)) return 'Central';
+      // 1. First check Sector/Category column directly (most reliable!)
+      for (const rule of STATE_MATCH_RULES) {
+        if (rule.re.test(cat)) return rule.key;
+      }
+      // 2. If explicitly State Govt / State PSC / District Court / Zilla Panchayat, also check dept & title
+      if (/\bstate\b|\bzilla panchayat\b|\bdistrict court\b|\btahsildar\b|\bcollectorate\b|\bmunicipal\b|\bkotwal\b/i.test(combined)) {
+        for (const rule of STATE_MATCH_RULES) {
+          if (rule.re.test(combined)) return rule.key;
+        }
+        return 'State Govt';
+      }
+      if (/\bcentral\b|\bssc\b|\bupsc\b|\brailway\b|\brrb\b|\brrc\b|\bibps\b|\bsbi\b|\brbi\b|\bdefence\b|\bpsu\b|\baiims\b|\biit\b|\bnit\b|\bbanking\b|\bippb\b/i.test(cat)) {
+        return 'Central';
+      }
+      return '';
+    }
+
+    function getStateBadgeLabel(item) {
+      if (!item) return 'अखिल भारतीय (Central)';
+      const rawState = String(item.state || '').trim();
+      const cat = String(item.category || '');
+      // Prefer explicit non-Central state on item
+      if (rawState && rawState.toLowerCase() !== 'central') {
+        const matched = STATE_MATCH_RULES.find(r => r.key.toLowerCase() === rawState.toLowerCase());
+        return matched ? matched.label : rawState;
+      }
+      // If Sector clearly says All India
+      if (/\ball india\b/i.test(cat) && !/\bstate govt\b|\bstate psc\b/i.test(cat)) {
+        return 'अखिल भारतीय (Central)';
+      }
+      // Check Sector first, then dept + title
+      const detected = detectStateKey(cat, item.dept, item.title);
+      if (detected === 'Central') return 'अखिल भारतीय (Central)';
+      if (detected === 'State Govt') return 'राज्य सरकार (State Govt)';
+      if (detected) {
+        const matched = STATE_MATCH_RULES.find(r => r.key === detected);
+        return matched ? matched.label : detected;
+      }
+      if (rawState.toLowerCase() === 'central') return 'अखिल भारतीय (Central)';
+      if (/\bstate\b/i.test(cat)) return 'राज्य सरकार (State Govt)';
+      return 'अखिल भारतीय (Central)';
+    }
+
     // Fetch and parse real-time data from Google Sheet
     async function syncFromGoogleSheet(isManual = false) {
       
@@ -3326,6 +3415,7 @@
               title,
               dept,
               category,
+              state: detectStateKey(category, dept, title),
               totalPosts,
               qualification,
               startDate,
@@ -3518,7 +3608,7 @@
       if (item.type === 'result') badgeClass = "bg-red-100 text-red-700 border-red-200";
       if (item.type === 'job') badgeClass = "bg-emerald-100 text-emerald-700 border-emerald-200";
 
-      const stateLabel = item.state ? item.state : (item.category === 'State PSC' ? 'राज्य सरकार' : 'अखिल भारतीय (Central)');
+      const stateLabel = getStateBadgeLabel(item);
 
       let actionBtnText = "फॉर्म भरें ↗";
       let actionLabel = "ऑनलाइन आवेदन";
@@ -3871,7 +3961,7 @@
       }
 
       elSet('pageBadgeCategory', item.category || 'General');
-      const stateLabel = item.state ? item.state : (item.category === 'State PSC' ? 'राज्य सरकार' : 'अखिल भारतीय (Central)');
+      const stateLabel = getStateBadgeLabel(item);
       elSet('pageBadgeState', `📍 ${stateLabel}`);
 
       // Metric Boxes
