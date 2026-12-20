@@ -45,6 +45,97 @@ def esc(val):
     return html.escape(str(val or "").strip(), quote=True)
 
 
+def clean_val(val, fallback=""):
+    v = str(val or "").strip()
+    return v if v and v not in ("-", "N/A", "NA", "लागू नहीं") else fallback
+
+
+def is_bank_related(row):
+    text = f"{row.get('Title', '')} {row.get('Department', '')} {row.get('Sector', '')}".lower()
+    return any(k in text for k in ["bank", "ibps", "sbi", "rbi", "nabard", "sidbi", "ippb", "pnb", "bob", "canara", "uco", "nhb", "rrb po", "rrb clerk"])
+
+
+def build_seo_meta(row):
+    rtype = (row.get("Type") or "").strip().lower()
+    title = clean_val(row.get("Title"), "Govt Job Update 2026")
+    dept = clean_val(row.get("Department"), "आधिकारिक विभाग")
+    posts = clean_val(row.get("Total Posts"))
+    qual = clean_val(row.get("Qualification"))
+    age = clean_val(row.get("Age Limit"))
+    last_date = clean_val(row.get("Last Date"))
+    exam_date = clean_val(row.get("Exam Date"))
+    t_low = title.lower()
+
+    if rtype == "result":
+        has_result = any(w in t_low for w in ["result", "scorecard", "score card", "merit"])
+        suffix = "Out — Direct Link, Scorecard & Cutoff" if has_result else "Result 2026 Out — Direct Link & Cutoff"
+        page_title = f"{title} {suffix} | Sarkari Naukri Wala"
+        bank_kw = "Bank Exam Result 2026, " if is_bank_related(row) else ""
+        meta_desc = (
+            f"{title} ({dept}) घोषित! अपना रोल नंबर/रजिस्ट्रेशन नंबर से सीधे रिजल्ट, स्कोरकार्ड और कटऑफ PDF डाउनलोड करें।"
+            f"{f' कुल पद: {posts}।' if posts else ''} आधिकारिक डायरेक्ट लिंक सरकारी नौकरी वाला पर।"
+        )
+        keywords = f"{title}, {title} direct link, {title} scorecard, {title} cutoff, {bank_kw}{dept}, Sarkari Naukri Wala, सरकारी नौकरी वाला"
+        short_info = (
+            f"{dept} द्वारा <strong>{esc(title)}</strong> आधिकारिक रूप से जारी कर दिया गया है। "
+            f"अभ्यर्थी नीचे दिए गए डायरेक्ट आधिकारिक लिंक पर अपना Registration No. / Roll No. और जन्म तिथि/पासवर्ड दर्ज करके "
+            f"परिणाम, स्कोरकार्ड व मेरिट सूची देख सकते हैं।"
+        )
+    elif rtype == "admit":
+        page_title = f"{title} Download — Exam Date {exam_date or '2026'} & Direct Link | Sarkari Naukri Wala"
+        bank_kw = "Bank Exam Admit Card 2026, " if is_bank_related(row) else ""
+        meta_desc = (
+            f"{title} ({dept}) जारी।{f' परीक्षा तिथि: {exam_date}।' if exam_date else ''} "
+            f"हॉल टिकट/कॉल लेटर व एग्जाम सिटी स्लिप डाउनलोड करने का सीधा आधिकारिक लिंक सरकारी नौकरी वाला पर देखें।"
+        )
+        keywords = f"{title}, {title} download link, {title} exam date, {bank_kw}{dept}, Sarkari Naukri Wala, सरकारी नौकरी वाला"
+        short_info = (
+            f"{dept} द्वारा <strong>{esc(title)}</strong> जारी कर दिया गया है। "
+            f"परीक्षा में शामिल होने वाले अभ्यर्थी नीचे दिए गए आधिकारिक लिंक से अपना एडमिट कार्ड / कॉल लेटर डाउनलोड कर लें"
+            f"{f' (परीक्षा तिथि: <strong>{esc(exam_date)}</strong>)' if exam_date else ''}।"
+        )
+    elif rtype == "answer_key":
+        page_title = f"{title} PDF Download — Objection Link & Response Sheet | Sarkari Naukri Wala"
+        bank_kw = "Bank Exam Answer Key 2026, " if is_bank_related(row) else ""
+        meta_desc = (
+            f"{title} ({dept}) की आधिकारिक उत्तर कुंजी व रिस्पॉन्स शीट PDF डाउनलोड करें।"
+            f"{f' आपत्ति अंतिम तिथि: {last_date}।' if last_date else ''} डायरेक्ट लिंक सरकारी नौकरी वाला पर।"
+        )
+        keywords = f"{title}, {title} pdf download, {title} objection link, {bank_kw}{dept}, Sarkari Naukri Wala, सरकारी नौकरी वाला"
+        short_info = (
+            f"{dept} द्वारा <strong>{esc(title)}</strong> जारी कर दी गई है। "
+            f"अभ्यर्थी नीचे दिए गए आधिकारिक लिंक से रिस्पॉन्स शीट/आंसर की डाउनलोड करें और यदि किसी प्रश्न पर आपत्ति हो तो निर्धारित तिथि"
+            f"{f' (<strong>{esc(last_date)}</strong>)' if last_date else ''} से पहले दर्ज करें।"
+        )
+    elif rtype == "syllabus":
+        page_title = f"{title} PDF Download — Exam Pattern & Topics | Sarkari Naukri Wala"
+        meta_desc = (
+            f"{title} ({dept}) का आधिकारिक सिलेबस और परीक्षा पैटर्न PDF हिंदी व अंग्रेजी में डाउनलोड करें। "
+            f"पूरी तैयारी जानकारी सरकारी नौकरी वाला पर।"
+        )
+        keywords = f"{title}, {title} pdf download, {title} exam pattern, {dept}, Sarkari Naukri Wala, सरकारी नौकरी वाला"
+        short_info = (
+            f"{dept} की परीक्षा <strong>{esc(title)}</strong> के लिए आधिकारिक सिलेबस व एग्जाम पैटर्न नीचे दिए गए लिंक से PDF में डाउनलोड करें।"
+        )
+    else:
+        posts_part = f" ({posts})" if posts else ""
+        last_part = f" — Last Date {last_date}" if last_date else ""
+        page_title = f"{title}{posts_part}{last_part} | Sarkari Naukri Wala"
+        meta_desc = (
+            f"{title} - {dept}। कुल पद: {posts or 'अधिसूचना अनुसार'}, "
+            f"योग्यता: {qual or 'पदानुसार'}, आयु सीमा: {age or 'नियमानुसार'}, "
+            f"अंतिम तिथि: {last_date or 'शीघ्र'}। आधिकारिक PDF व डायरेक्ट आवेदन लिंक सरकारी नौकरी वाला पर देखें।"
+        )
+        bank_kw = "Bank Jobs 2026, " if is_bank_related(row) else ""
+        keywords = f"{title}, {dept}, {row.get('Sector', '')}, {bank_kw}Sarkari Naukri Wala, सरकारी नौकरी वाला, Latest Govt Jobs 2026"
+        short_info = (
+            f"{dept} द्वारा <strong>{esc(title)}</strong> के लिए आधिकारिक अधिसूचना जारी कर दी गई है। "
+            f"पात्र अभ्यर्थी निर्धारित अंतिम तिथि <strong>{esc(last_date or 'अधिसूचना अनुसार')}</strong> से पहले आधिकारिक पोर्टल के माध्यम से आवेदन कर सकते हैं।"
+        )
+
+    return page_title, meta_desc, keywords, short_info
+
+
 def render_eligibility_rows(elig_text, title, posts):
     lines = [ln.strip() for ln in (elig_text or "").split("\n") if ln.strip()]
     parsed_rows = []
@@ -122,12 +213,13 @@ def infer_base_salary(row):
     return 21700, 69100
 
 
-def build_job_schema(row, slug):
+def build_job_schema(row, slug, page_title, meta_desc):
     canonical = f"{BASE_URL}/jobs/{slug}/"
     start_iso = parse_iso_date(row.get("Start Date")) or TODAY_ISO
     valid_iso = parse_iso_date(row.get("Last Date")) or "2027-01-31"
     street, locality, region, postal = infer_job_location(row)
     min_sal, max_sal = infer_base_salary(row)
+    rtype = (row.get("Type") or "").strip().lower()
 
     breadcrumb = {
         "@context": "https://schema.org",
@@ -139,7 +231,7 @@ def build_job_schema(row, slug):
     }
 
     schemas = [breadcrumb]
-    if (row.get("Type") or "").strip().lower() == "job":
+    if rtype == "job":
         job_schema = {
             "@context": "https://schema.org",
             "@type": "JobPosting",
@@ -177,6 +269,24 @@ def build_job_schema(row, slug):
             "url": canonical,
         }
         schemas.append(job_schema)
+    else:
+        article_schema = {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": page_title,
+            "description": meta_desc,
+            "datePublished": start_iso,
+            "dateModified": TODAY_ISO,
+            "mainEntityOfPage": canonical,
+            "author": {"@type": "Organization", "name": "Sarkari Naukri Wala"},
+            "publisher": {
+                "@type": "Organization",
+                "name": "Sarkari Naukri Wala",
+                "logo": {"@type": "ImageObject", "url": f"{BASE_URL}/icons/icon-512.png"},
+            },
+        }
+        schemas.append(article_schema)
+
     return "\n".join(
         f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>'
         for s in schemas
@@ -201,15 +311,10 @@ def build_static_page(row, slug, related_rows):
         "सिलेबस (Syllabus)"
     )
 
-    page_title = f"{row['Title']} ({row['Total Posts']}) - Last Date {row['Last Date']} | Sarkari Naukri Wala"
-    meta_desc = (
-        f"{row['Title']} - {row['Department']}. कुल पद: {row['Total Posts']}, "
-        f"योग्यता: {row['Qualification']}, आयु सीमा: {row['Age Limit']}, "
-        f"अंतिम तिथि: {row['Last Date']}। आधिकारिक PDF व डायरेक्ट लिंक सरकारी नौकरी वाला पर देखें।"
-    )
+    page_title, meta_desc, meta_keywords, short_info_html = build_seo_meta(row)
     action_url = row.get("Action URL") or BASE_URL
     notif_url = row.get("Notification URL") or action_url
-    schemas_html = build_job_schema(row, slug)
+    schemas_html = build_job_schema(row, slug, page_title, meta_desc)
     elig_rows_html = render_eligibility_rows(row.get("Eligibility Details"), row["Title"], row["Total Posts"])
 
     related_html_items = []
@@ -232,7 +337,7 @@ def build_static_page(row, slug, related_rows):
   <meta name="theme-color" content="#0d2847">
   <title>{esc(page_title)}</title>
   <meta name="description" content="{esc(meta_desc)}">
-  <meta name="keywords" content="{esc(row['Title'])}, {esc(row['Department'])}, {esc(row['Sector'])}, Sarkari Naukri Wala, Sarkari Naukari Wala, सरकारी नौकरी वाला, Latest Govt Jobs 2026">
+  <meta name="keywords" content="{esc(meta_keywords)}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{esc(canonical)}">
   <meta property="og:type" content="article">
@@ -283,7 +388,7 @@ def build_static_page(row, slug, related_rows):
       <p class="text-sm sm:text-base text-slate-600 font-medium mt-1.5">{esc(row['Department'])}</p>
 
       <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
-        <strong>संक्षिप्त अधिसूचना (Short Information):</strong> {esc(row['Department'])} द्वारा <strong>{esc(row['Title'])}</strong> के लिए आधिकारिक अधिसूचना जारी कर दी गई है। पात्र अभ्यर्थी निर्धारित अंतिम तिथि <strong>{esc(row['Last Date'])}</strong> से पहले आधिकारिक पोर्टल के माध्यम से आवेदन/जानकारी प्राप्त कर सकते हैं।
+        <strong>संक्षिप्त अधिसूचना (Short Information):</strong> {short_info_html}
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
@@ -347,15 +452,15 @@ def build_static_page(row, slug, related_rows):
         <div class="p-4 space-y-3 bg-white">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <div class="font-bold text-slate-900 text-sm">आधिकारिक आवेदन / पोर्टल लिंक (Direct Action Link)</div>
+              <div class="font-bold text-slate-900 text-sm">आधिकारिक आवेदन / रिजल्ट / पोर्टल लिंक (Direct Action Link)</div>
               <div class="text-xs text-slate-500">सीधे आधिकारिक विभाग/भर्ती बोर्ड की वेबसाइट पर जाएं</div>
             </div>
             <a href="{esc(action_url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm text-center whitespace-nowrap">यहाँ क्लिक करें (Click Here) &rarr;</a>
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-slate-900 text-sm">आधिकारिक विज्ञापन (Official Notification PDF)</div>
-              <div class="text-xs text-slate-500">आवेदन करने से पहले विस्तृत नोटिफिकेशन अवश्य पढ़ें</div>
+              <div class="font-bold text-slate-900 text-sm">आधिकारिक विज्ञापन / नोटिस (Official Notification PDF)</div>
+              <div class="text-xs text-slate-500">आवेदन या रिजल्ट जांचने से पहले विस्तृत नोटिफिकेशन अवश्य पढ़ें</div>
             </div>
             <a href="{esc(notif_url)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm text-center whitespace-nowrap">नोटिफिकेशन देखें (Download PDF)</a>
           </div>
@@ -363,7 +468,7 @@ def build_static_page(row, slug, related_rows):
       </section>
 
       <section class="mt-8 pt-6 border-t border-slate-200">
-        <h2 class="text-lg font-extrabold text-slate-900 mb-3">संबंधित अन्य भर्तियां एवं अपडेट्स (Related Govt Jobs)</h2>
+        <h2 class="text-lg font-extrabold text-slate-900 mb-3">संबंधित अन्य भर्तियां एवं अपडेट्स (Related Govt Jobs &amp; Results)</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {related_block}
         </div>
@@ -410,9 +515,13 @@ def main():
 
     newest_first = list(reversed(active_rows))
     for r in newest_first:
-        same_sector = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Sector") == r.get("Sector")]
-        others = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Sector") != r.get("Sector")]
-        related = (same_sector + others)[:6]
+        same_type_sector = [
+            x for x in newest_first
+            if x["slug"] != r["slug"] and x.get("Type") == r.get("Type") and x.get("Sector") == r.get("Sector")
+        ]
+        same_type = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Type") == r.get("Type") and x not in same_type_sector]
+        others = [x for x in newest_first if x["slug"] != r["slug"] and x.get("Type") != r.get("Type")]
+        related = (same_type_sector + same_type + others)[:6]
 
         page_dir = os.path.join(JOBS_DIR, r["slug"])
         os.makedirs(page_dir, exist_ok=True)
@@ -423,15 +532,28 @@ def main():
         idx_html = f.read()
 
     seo_links_marker = "<!-- SEO_STATIC_JOBS_INDEX -->"
-    top_links = "\n".join(
+    top_jobs = [r for r in newest_first if (r.get("Type") or "").strip().lower() == "job"][:30]
+    top_results = [r for r in newest_first if (r.get("Type") or "").strip().lower() in ("result", "admit", "answer_key")][:20]
+
+    job_links = "\n".join(
         f'<a href="/jobs/{esc(r["slug"])}/" class="hover:text-amber-300 underline decoration-slate-600">{esc(r["Title"])}</a>'
-        for r in newest_first[:40]
+        for r in top_jobs
+    )
+    result_links = "\n".join(
+        f'<a href="/jobs/{esc(r["slug"])}/" class="hover:text-emerald-300 underline decoration-slate-600">{esc(r["Title"])}</a>'
+        for r in top_results
     )
     seo_block = (
         f"\n{seo_links_marker}\n"
-        f'<div class="max-w-7xl mx-auto px-4 pt-4 pb-2 border-t border-slate-700/60 mt-4 text-[11px] text-slate-300">\n'
-        f'  <div class="font-bold text-amber-400 mb-2">ताज़ा सरकारी भर्तियां व अपडेट्स (Latest Govt Jobs Direct Pages):</div>\n'
-        f'  <div class="flex flex-wrap gap-x-4 gap-y-1.5">{top_links}</div>\n'
+        f'<div class="max-w-7xl mx-auto px-4 pt-4 pb-2 border-t border-slate-700/60 mt-4 text-[11px] text-slate-300 space-y-3">\n'
+        f'  <div>\n'
+        f'    <div class="font-bold text-amber-400 mb-1.5">ताज़ा सरकारी भर्तियां (Latest Govt Jobs Direct Pages):</div>\n'
+        f'    <div class="flex flex-wrap gap-x-4 gap-y-1.5">{job_links}</div>\n'
+        f'  </div>\n'
+        f'  <div>\n'
+        f'    <div class="font-bold text-emerald-400 mb-1.5">ताज़ा रिजल्ट, एडमिट कार्ड व उत्तर कुंजी (Latest Results &amp; Admit Cards):</div>\n'
+        f'    <div class="flex flex-wrap gap-x-4 gap-y-1.5">{result_links}</div>\n'
+        f'  </div>\n'
         f"</div>\n"
     )
     if seo_links_marker in idx_html:
@@ -458,14 +580,15 @@ def main():
     for loc in existing_urls:
         sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>')
     for r in newest_first:
-        prio = "0.9" if (r.get("Highlight") or "").strip().upper() == "TRUE" else "0.8"
+        rtype = (r.get("Type") or "").strip().lower()
+        prio = "0.9" if ((r.get("Highlight") or "").strip().upper() == "TRUE" or rtype in ("result", "admit")) else "0.8"
         sm_lines.append(f'  <url><loc>{BASE_URL}/jobs/{esc(r["slug"])}/</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>daily</changefreq><priority>{prio}</priority></url>')
     sm_lines.append("</urlset>")
 
     with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(sm_lines))
 
-    print(f"SEO build complete: {len(newest_first)} static job pages + sitemap.xml updated.")
+    print(f"SEO build complete: {len(newest_first)} static pages + sitemap.xml updated.")
 
 
 if __name__ == "__main__":
