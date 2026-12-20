@@ -576,6 +576,7 @@ LEGAL_STATIC_PAGES = [
           <p>Our portal links directly to official government, bank, and PSU websites (.gov.in, .nic.in, .bank.in). Once you leave our site, our Privacy Policy no longer governs those external websites.</p>
           <h2 class="text-lg font-extrabold text-[#0d2847] pt-3">5. Consent &amp; Updates</h2>
           <p>By using our website, you consent to our Privacy Policy. Any updates to this policy will be published directly on this page.</p>
+          <p>For any privacy-related queries, contact us at <a href="mailto:sarkarinaukriwalla.official@gmail.com" class="text-blue-700 underline font-semibold">sarkarinaukriwalla.official@gmail.com</a>.</p>
         """,
     },
     {
@@ -617,6 +618,7 @@ LEGAL_STATIC_PAGES = [
               <div class="font-extrabold text-[#0d2847]">पोर्टल व वेबसाइट</div>
               <div>Sarkari Naukri Wala (सरकारी नौकरी वाला)</div>
               <div><a href="https://sarkarinaukriwalla.com/" class="text-blue-700 underline">https://sarkarinaukriwalla.com/</a></div>
+              <div class="pt-1">Email: <a href="mailto:sarkarinaukriwalla.official@gmail.com" class="text-blue-700 underline font-semibold">sarkarinaukriwalla.official@gmail.com</a></div>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <div class="font-extrabold text-[#0d2847]">आधिकारिक सोशल मीडिया</div>
