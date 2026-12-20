@@ -12,6 +12,42 @@ import urllib.request
 SHEET_ID = "1osJT7eW2F4oNKXWtYcs4MAoZvGgoUZdZul-oJnLD0DE"
 SHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=0"
 BASE_URL = "https://sarkarinaukriwalla.com"
+
+
+# Reusable Practice Set / Study Material PDF mapping (add more exams anytime)
+PRACTICE_PDFS = [
+    {
+        "match": "up-police-constable",
+        "title": "UP Police Constable & SSF 2026 — Verified Practice Set (Sample PDF)",
+        "subtitle": "40 प्रश्न (GK, हिंदी, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी एवं संक्षिप्त व्याख्या सहित (यह आधिकारिक PYQ नहीं, मॉडल अभ्यास सेट है)",
+        "url": "/pdfs/up_police_constable_2026_practice_set.pdf",
+        "btn": "फ्री सैंपल PDF डाउनलोड करें",
+    },
+]
+
+
+def build_practice_pdf_block(slug):
+    slug_l = (slug or "").lower()
+    items = [p for p in PRACTICE_PDFS if p["match"] in slug_l]
+    if not items:
+        return ""
+    rows = ""
+    for p in items:
+        rows += f"""
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">{esc(p['title'])}</div>
+              <div class="text-xs text-slate-600">{esc(p['subtitle'])}</div>
+            </div>
+            <a href="{esc(p['url'])}" target="_blank" rel="noopener noreferrer" download class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm text-center whitespace-nowrap">{esc(p['btn'])} &darr;</a>
+          </div>"""
+    return f"""
+      <section class="mt-6 rounded-xl border border-amber-300 overflow-hidden">
+        <div class="bg-amber-600 text-white px-4 py-2.5 font-bold text-sm">तैयारी सामग्री व मॉडल अभ्यास सेट (Verified Practice Set PDF)</div>
+        <div class="p-4 space-y-3 bg-amber-50">
+          {rows}
+        </div>
+      </section>"""
 JOBS_DIR = "jobs"
 INDEX_PATH = "index.html"
 SITEMAP_PATH = "sitemap.xml"
@@ -313,6 +349,7 @@ def build_static_page(row, slug, related_rows):
 
     page_title, meta_desc, meta_keywords, short_info_html = build_seo_meta(row)
     action_url = row.get("Action URL") or BASE_URL
+    practice_pdf_block = build_practice_pdf_block(slug)
     notif_url = row.get("Notification URL") or action_url
     schemas_html = build_job_schema(row, slug, page_title, meta_desc)
     elig_rows_html = render_eligibility_rows(row.get("Eligibility Details"), row["Title"], row["Total Posts"])
@@ -466,6 +503,7 @@ def build_static_page(row, slug, related_rows):
           </div>
         </div>
       </section>
+{practice_pdf_block}
 
       <section class="mt-8 pt-6 border-t border-slate-200">
         <h2 class="text-lg font-extrabold text-slate-900 mb-3">संबंधित अन्य भर्तियां एवं अपडेट्स (Related Govt Jobs &amp; Results)</h2>
