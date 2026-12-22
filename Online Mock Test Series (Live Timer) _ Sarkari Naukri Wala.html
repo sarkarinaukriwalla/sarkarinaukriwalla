@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Mock Test Series (Live Timer) | Sarkari Naukri Wala</title>
+  <meta name="description" content="UP Police Constable 2026 एवं अन्य सरकारी परीक्षाओं के लिए फ्री और प्रीमियम Online CBT Mock Test — असली परीक्षा जैसा टाइमर, क्वेश्चन पैलेट, तुरंत रिजल्ट व व्याख्या सहित।">
+  <link rel="canonical" href="https://sarkarinaukriwalla.com/mock-test/">
+  <meta name="robots" content="index, follow">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d2847">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; }
+    .pal-btn { transition: transform 0.1s ease, box-shadow 0.1s ease; }
+    .pal-btn:active { transform: scale(0.95); }
+    .st-not-visited { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .st-not-answered { background: #ef4444; color: #fff; border: 1px solid #dc2626; }
+    .st-answered { background: #16a34a; color: #fff; border: 1px solid #15803d; }
+    .st-marked { background: #7c3aed; color: #fff; border: 1px solid #6d28d9; }
+    .st-marked-ans { background: #7c3aed; color: #fff; border: 2px solid #22c55e; }
+    .pal-current { box-shadow: 0 0 0 3px #f59e0b; font-weight: 800; }
+    @keyframes timerBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .timer-danger { animation: timerBlink 1s infinite; background: #dc2626 !important; color: #fff !important; }
+    @keyframes liveGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .live-dot { animation: liveGlow 1.5s infinite; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#0d2847] text-white shadow-md border-b-4 border-amber-500 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5 min-w-0">
+        <img src="/icons/icon-192.png" alt="Sarkari Naukri Wala" class="w-9 h-9 rounded-lg bg-white p-0.5 shrink-0" onerror="this.style.display='none'">
+        <div class="truncate">
+          <div class="font-extrabold text-sm sm:text-base leading-tight tracking-tight">SARKARI NAUKRI WALA <span class="text-amber-400 text-xs">CBT</span></div>
+          <div class="text-[10px] sm:text-xs text-blue-200 truncate">ऑनलाइन मॉक टेस्ट पोर्टल (Real Exam Timer)</div>
+        </div>
+      </a>
+
+      <!-- LIVE TIMER (visible only during exam) -->
+      <div id="headerTimerWrap" class="hidden items-center gap-2">
+        <div class="hidden sm:block text-[11px] text-blue-200 font-semibold">समय शेष:</div>
+        <div id="headerTimer" class="px-3 py-1 rounded-lg bg-amber-400 text-[#0d2847] font-black text-base sm:text-lg tracking-wider tabular-nums">32:00</div>
+      </div>
+
+      <div id="headerNavBtns" class="flex items-center gap-2 shrink-0">
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/20 whitespace-nowrap">&larr; होम पेज</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ===================== VIEW 1: MOCK TEST HUB ===================== -->
+    <section id="viewHub" class="space-y-6">
+      <div class="bg-gradient-to-br from-[#0d2847] via-[#133863] to-[#0a1f38] text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-blue-900">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-400/50 text-red-200 text-xs font-bold mb-3">
+          <span class="w-2 h-2 rounded-full bg-red-400 live-dot"></span> LIVE EXAM SIMULATOR
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">ऑनलाइन मॉक टेस्ट सीरीज़ 2026</h1>
+        <p class="text-blue-100 text-sm sm:text-base mt-2 max-w-2xl">असली परीक्षा जैसा अनुभव — लाइव काउंटडाउन टाइमर, सेक्शन स्विच, Question Palette, तुरंत स्कोरकार्ड और सत्यापित व्याख्या (Verified Solutions) के साथ।</p>
+        <p class="text-[11px] text-amber-300 mt-3 font-medium">पारदर्शिता सूचना: ये सभी मॉडल अभ्यास टेस्ट (Model Practice Tests) हैं, किसी आयोग का आधिकारिक पिछला प्रश्न-पत्र (Official PYQ) नहीं।</p>
+      </div>
+
+      <!-- FREE LIVE DEMO TEST -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0d2847]">🔥 फ्री डेमो मॉक टेस्ट (अभी लाइव शुरू करें)</h2>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">100% Free</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-emerald-500 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">FREE DEMO</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">UP Police Constable &amp; SSF 2026</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">हिंदी माध्यम</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">UP Police Constable 2026 — Verified Sample Mock Test #1</h3>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600 font-semibold">
+              <span>📝 40 प्रश्न (GK, Hindi, Maths, Reasoning)</span>
+              <span>🎯 80 अंक (+2 सही)</span>
+              <span>⏱️ 32 मिनट टाइमर</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+            <a href="/pdfs/up_police_constable_2026_practice_set.pdf" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm text-center border border-slate-300">PDF डाउनलोड करें</a>
+            <button onclick="openInstructions()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">टेस्ट शुरू करें (Start Test) &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAID 10-TEST PACK PREVIEW -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0d2847]">🎯 UP Police Constable 2026 — Full 10 Mock Tests Pack</h2>
+          <span class="text-xs font-extrabold text-amber-900 bg-amber-200 px-3 py-1 rounded-full">मात्र ₹50 (जल्द उपलब्ध)</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <p class="text-xs sm:text-sm text-slate-600 mb-4">हर फुल मॉक टेस्ट में <strong>150 प्रश्न (300 अंक, 2 घंटे टाइमर)</strong> — Python द्वारा सत्यापित Maths व Reasoning, कोई रिपीट सवाल नहीं। नीचे दिए गए पैक की तैयारी चल रही है:</p>
+          <div id="packGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-600">नए मॉक टेस्ट लॉन्च होने की जानकारी के लिए <a href="https://www.instagram.com/sarkarinaukriwalla/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">@sarkarinaukriwalla</a> फॉलो करें।</div>
+            <span class="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs text-center border border-amber-300">🔒 ₹50 पैक जल्द लॉन्च हो रहा है</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 2: INSTRUCTIONS ===================== -->
+    <section id="viewInstructions" class="hidden max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-[#0d2847]">परीक्षा निर्देश (Instructions)</h2>
+            <p class="text-xs text-slate-500">UP Police Constable 2026 — Verified Sample Mock Test #1</p>
+          </div>
+          <button onclick="showView('hub')" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline">&larr; वापस जाएं</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+            <div class="text-xs text-slate-500 font-semibold">कुल प्रश्न</div>
+            <div class="text-xl font-black text-blue-800">40</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <div class="text-xs text-slate-500 font-semibold">कुल अंक</div>
+            <div class="text-xl font-black text-emerald-800">80</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+            <div class="text-xs text-slate-500 font-semibold">समय सीमा</div>
+            <div class="text-xl font-black text-rose-700">32 मिनट</div>
+          </div>
+        </div>
+
+        <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+          <li>परीक्षा 4 सेक्शन में विभाजित है: <strong>GK (10), हिंदी (10), गणित (10), रीजनिंग (10)</strong>।</li>
+          <li>प्रत्येक सही उत्तर के लिए <strong>+2 अंक</strong> मिलेंगे। समय समाप्त होने पर टेस्ट अपने आप सबमिट हो जाएगा।</li>
+          <li>ऊपर दिए गए सेक्शन टैब या दाईं ओर के <strong>Question Palette</strong> से आप कभी भी किसी भी प्रश्न पर जा सकते हैं।</li>
+        </ul>
+
+        <!-- Palette Legend -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2"><span class="w-5 h-5 rounded st-answered inline-flex items-center justify-center text-[10px]">1</span> उत्तर दिया</div>
+          <div class="flex items-center gap-2"><span class="w-5 h-5 rounded st-not-answered inline-flex items-center justify-center text-[10px]">2</span> उत्तर नहीं दिया</div>
+          <div class="flex items-center gap-2"><span class="w-5 h-5 rounded st-marked inline-flex items-center justify-center text-[10px]">3</span> रिव्यू के लिए चिह्नित</div>
+          <div class="flex items-center gap-2"><span class="w-5 h-5 rounded st-not-visited inline-flex items-center justify-center text-[10px]">4</span> अभी नहीं देखा</div>
+        </div>
+
+        <!-- Marking Mode Selector -->
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="text-xs font-extrabold text-amber-900">नेगेटिव मार्किंग विकल्प (Negative Marking Mode):</div>
+          <div class="flex flex-col sm:flex-row gap-3 text-sm">
+            <label class="flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="radio" name="negMode" value="0" checked class="accent-emerald-600">
+              कोई नेगेटिव मार्किंग नहीं (0 अंक कटौती)
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="radio" name="negMode" value="0.5" class="accent-rose-600">
+              प्रैक्टिस मोड (-0.5 अंक प्रति गलत उत्तर)
+            </label>
+          </div>
+          <div class="text-[11px] text-amber-800">नोट: आधिकारिक अधिसूचना में दी गई ताज़ा नेगेटिव मार्किंग नीति अवश्य जांच लें।</div>
+        </div>
+
+        <button onclick="startExam()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg transition">I am Ready — परीक्षा शुरू करें (Start Exam) &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 3: LIVE CBT EXAM ===================== -->
+    <section id="viewExam" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT: Question Area -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+          <!-- Section Tabs -->
+          <div id="sectionTabs" class="flex overflow-x-auto bg-slate-100 border-b border-slate-200 p-1.5 gap-1.5"></div>
+
+          <!-- Question Header -->
+          <div class="px-4 sm:px-6 py-3 border-b border-slate-100 flex items-center justify-between text-xs sm:text-sm">
+            <div class="font-extrabold text-[#0d2847]">प्रश्न संख्या <span id="qNumLabel">1</span> / 40</div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">+2</span>
+              <span id="negBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold border border-slate-200">0</span>
+            </div>
+          </div>
+
+          <!-- Question Body -->
+          <div class="p-4 sm:p-6 space-y-5 min-h-[290px]">
+            <div id="qText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></div>
+            <div id="optionsWrap" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="prevQ()" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm border border-slate-300">&larr; पिछला</button>
+              <button onclick="markReviewNext()" class="px-3 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm">Mark for Review &amp; Next</button>
+              <button onclick="clearResponse()" class="px-3 py-2 rounded-lg bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs sm:text-sm border border-rose-300">Clear</button>
+            </div>
+            <div class="flex gap-2 ml-auto">
+              <button onclick="saveNext()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow">Save &amp; Next &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Question Palette -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-[#0d2847]">Question Palette</h3>
+            <span id="palSummary" class="text-[11px] font-bold text-slate-500">0/40 Answered</span>
+          </div>
+
+          <div id="paletteGrid" class="grid grid-cols-8 sm:grid-cols-10 lg:grid-cols-5 gap-2"></div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold pt-2 border-t border-slate-100 text-slate-600">
+            <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded st-answered inline-block"></span> <span id="cntAns">0</span> Answered</div>
+            <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded st-not-answered inline-block"></span> <span id="cntNotAns">0</span> Not Answered</div>
+            <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded st-marked inline-block"></span> <span id="cntMark">0</span> Marked</div>
+            <div class="flex items-center gap-1.5"><span class="w-4 h-4 rounded st-not-visited inline-block"></span> <span id="cntNotVis">40</span> Not Visited</div>
+          </div>
+
+          <button onclick="openSubmitModal()" class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm shadow">Submit Test (सबमिट करें)</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 4: RESULT & SOLUTIONS ===================== -->
+    <section id="viewResult" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <div class="text-xs font-extrabold text-emerald-700 uppercase tracking-wide">Exam Completed</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#0d2847]">आपका स्कोरकार्ड (Result Summary)</h2>
+            <p id="resSub" class="text-xs text-slate-500 mt-0.5">UP Police Constable 2026 — Verified Sample Mock Test #1</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openInstructions()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm">फिर से प्रयास करें (Re-attempt)</button>
+            <button onclick="showView('hub')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300">सभी टेस्ट देखें</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-5 text-center">
+          <div class="p-3.5 rounded-xl bg-[#0d2847] text-white">
+            <div class="text-[11px] text-blue-200 font-semibold">कुल अंक</div>
+            <div id="resScore" class="text-2xl font-black mt-0.5">0 / 80</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] text-emerald-700 font-semibold">सही उत्तर</div>
+            <div id="resCorrect" class="text-2xl font-black text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="text-[11px] text-rose-700 font-semibold">गलत उत्तर</div>
+            <div id="resWrong" class="text-2xl font-black text-rose-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-[11px] text-slate-600 font-semibold">छोड़े गए</div>
+            <div id="resSkip" class="text-2xl font-black text-slate-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 col-span-2 sm:col-span-1">
+            <div class="text-[11px] text-amber-800 font-semibold">Accuracy / समय</div>
+            <div id="resAcc" class="text-lg font-black text-amber-900 mt-1">0%</div>
+            <div id="resTime" class="text-[10px] text-amber-800 font-semibold">00:00</div>
+          </div>
+        </div>
+
+        <!-- Section-wise breakdown -->
+        <div class="mt-6 overflow-x-auto">
+          <h3 class="font-extrabold text-sm text-[#0d2847] mb-2">सेक्शन-वाइज़ प्रदर्शन (Section-wise Breakdown)</h3>
+          <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-3 py-2">सेक्शन</th>
+                <th class="px-3 py-2 text-center">सही</th>
+                <th class="px-3 py-2 text-center">गलत</th>
+                <th class="px-3 py-2 text-center">छोड़े</th>
+                <th class="px-3 py-2 text-center">अंक</th>
+              </tr>
+            </thead>
+            <tbody id="resSecBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Solutions Filter + List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-lg font-black text-[#0d2847]">उत्तर कुंजी एवं संक्षिप्त व्याख्या (Solutions Review)</h3>
+          <div class="flex flex-wrap gap-1.5 text-xs font-bold" id="solFilters">
+            <button data-f="all" class="px-3 py-1.5 rounded-lg bg-[#0d2847] text-white">सभी (40)</button>
+            <button data-f="wrong" class="px-3 py-1.5 rounded-lg bg-slate-100 text-rose-700 border border-slate-300">गलत</button>
+            <button data-f="skip" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">छोड़े गए</button>
+            <button data-f="correct" class="px-3 py-1.5 rounded-lg bg-slate-100 text-emerald-700 border border-slate-300">सही</button>
+          </div>
+        </div>
+        <div id="solutionsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SUBMIT CONFIRMATION MODAL -->
+  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-lg font-black text-[#0d2847]">क्या आप टेस्ट सबमिट करना चाहते हैं?</h3>
+      <div id="submitModalStats" class="grid grid-cols-3 gap-2 text-center text-xs font-bold"></div>
+      <p class="text-xs text-slate-500">सबमिट करने के बाद आप उत्तर नहीं बदल पाएंगे और तुरंत आपका स्कोरकार्ड व व्याख्या खुल जाएगी।</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">जारी रखें</button>
+        <button onclick="finishExam()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">हाँ, Submit करें</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-[#0d2847] text-slate-300 text-xs py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>&copy; 2026 <a href="/" class="text-white font-bold hover:underline">Sarkari Naukri Wala</a></div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/about-us/" class="hover:text-amber-300">About Us</a>
+        <a href="/privacy-policy/" class="hover:text-amber-300">Privacy Policy</a>
+        <a href="/terms/" class="hover:text-amber-300">Terms</a>
+        <a href="/disclaimer/" class="hover:text-amber-300">Disclaimer</a>
+        <a href="/contact-us/" class="hover:text-amber-300">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const SECTIONS = [{"id": "sec-gk", "label": "सामान्य ज्ञान (GK)"}, {"id": "sec-hindi", "label": "सामान्य हिंदी (Hindi)"}, {"id": "sec-maths", "label": "गणित (Maths)"}, {"id": "sec-reasoning", "label": "रीजनिंग (Reasoning)"}];
+const QUESTIONS = [{"id": 1, "section": "sec-gk", "q": "भारतीय संविधान के किस अनुच्छेद के अंतर्गत 'संविधान की आत्मा एवं हृदय' कहे जाने वाले संवैधानिक उपचारों का अधिकार दिया गया है?", "options": ["अनुच्छेद 14", "अनुच्छेद 21", "अनुच्छेद 32", "अनुच्छेद 51A"], "ans": 2, "exp": "डॉ. बी.आर. अम्बेडकर ने अनुच्छेद 32 को संविधान की आत्मा एवं हृदय कहा था।"}, {"id": 2, "section": "sec-gk", "q": "उत्तर प्रदेश का क्षेत्रफल की दृष्टि से सबसे बड़ा जिला कौन-सा है?", "options": ["प्रयागराज", "लखीमपुर खीरी", "सीतापुर", "सोनभद्र"], "ans": 1, "exp": "लखीमपुर खीरी उत्तर प्रदेश का क्षेत्रफल के आधार पर सबसे बड़ा जिला है।"}, {"id": 3, "section": "sec-gk", "q": "निम्नलिखित में से कौन-सा उत्तर प्रदेश का शास्त्रीय नृत्य है?", "options": ["भरतनाट्यम", "कथकली", "कथक", "कुचिपुड़ी"], "ans": 2, "exp": "कथक उत्तर भारत (विशेषकर उत्तर प्रदेश) का प्रमुख शास्त्रीय नृत्य है।"}, {"id": 4, "section": "sec-gk", "q": "भारत में 'वस्तु एवं सेवा कर (GST)' किस तिथि से लागू किया गया था?", "options": ["1 अप्रैल 2017", "1 जुलाई 2017", "8 नवंबर 2016", "1 जनवरी 2018"], "ans": 1, "exp": "101वें संविधान संशोधन अधिनियम द्वारा 1 जुलाई 2017 को GST लागू किया गया।"}, {"id": 5, "section": "sec-gk", "q": "मानव शरीर में रक्त का शुद्धिकरण (छनना) मुख्य रूप से किस अंग में होता है?", "options": ["हृदय", "यकृत", "वृक्क (किडनी)", "फेफड़े"], "ans": 2, "exp": "वृक्क (किडनी) रक्त से अपशिष्ट पदार्थों को छानकर मूत्र के रूप में बाहर निकालता है।"}, {"id": 6, "section": "sec-gk", "q": "उत्तर प्रदेश का राजकीय वृक्ष कौन-सा है?", "options": ["पीपल", "अशोक", "नीम", "बरगद"], "ans": 1, "exp": "उत्तर प्रदेश का राजकीय वृक्ष अशोक है और राजकीय पशु बारहसिंगा है।"}, {"id": 7, "section": "sec-gk", "q": "महात्मा गांधी ने 'चौरी-चौरा कांड' (फरवरी 1922) के बाद कौन-सा आंदोलन स्थगित कर दिया था?", "options": ["सविनय अवज्ञा आंदोलन", "असहयोग आंदोलन", "भारत छोड़ो आंदोलन", "चंपारण सत्याग्रह"], "ans": 1, "exp": "गोरखपुर जिले के चौरी-चौरा में हिंसा के कारण गांधीजी ने असहयोग आंदोलन वापस ले लिया।"}, {"id": 8, "section": "sec-gk", "q": "भारत में राष्ट्रीय मानवाधिकार आयोग (NHRC) की स्थापना किस वर्ष हुई थी?", "options": ["1990", "1993", "1995", "2000"], "ans": 1, "exp": "मानव अधिकार संरक्षण अधिनियम, 1993 के अंतर्गत 12 अक्टूबर 1993 को NHRC बना।"}, {"id": 9, "section": "sec-gk", "q": "वायुमंडल में सर्वाधिक मात्रा में पाई जाने वाली गैस कौन-सी है?", "options": ["ऑक्सीजन", "नाइट्रोजन", "कार्बन डाइऑक्साइड", "आर्गन"], "ans": 1, "exp": "वायुमंडल में नाइट्रोजन लगभग 78% और ऑक्सीजन लगभग 21% होती है।"}, {"id": 10, "section": "sec-gk", "q": "अंतर्राष्ट्रीय न्यायालय (ICJ) का मुख्यालय कहाँ स्थित है?", "options": ["जिनेवा", "पेरिस", "द हेग", "न्यूयॉर्क"], "ans": 2, "exp": "अंतर्राष्ट्रीय न्यायालय (ICJ) का मुख्यालय नीदरलैंड्स के 'द हेग' में स्थित है।"}, {"id": 11, "section": "sec-hindi", "q": "'कमल' शब्द का पर्यायवाची निम्नलिखित में से कौन-सा नहीं है?", "options": ["पंकज", "नीरज", "जलद", "सरोज"], "ans": 2, "exp": "'जलद' का अर्थ बादल होता है; पंकज, नीरज और सरोज कमल के पर्यायवाची हैं।"}, {"id": 12, "section": "sec-hindi", "q": "'स्थावर' शब्द का विलोम क्या होगा?", "options": ["जंगम", "चंचल", "सचल", "चेतन"], "ans": 0, "exp": "'स्थावर' (स्थिर) का सही विलोम शब्द 'जंगम' (चलने वाला) है।"}, {"id": 13, "section": "sec-hindi", "q": "निम्नलिखित में से 'अग्नि' शब्द का तद्भव रूप क्या है?", "options": ["अनिल", "आग", "ज्वाला", "पावक"], "ans": 1, "exp": "'अग्नि' तत्सम शब्द है और इसका तद्भव रूप 'आग' होता है।"}, {"id": 14, "section": "sec-hindi", "q": "'विद्यालय' शब्द का सही संधि-विच्छेद क्या है?", "options": ["विद्या + आलय", "विद्य + आलय", "विद्या + अलय", "विद + यालय"], "ans": 0, "exp": "आ + आ = आ के नियम से यहाँ दीर्घ स्वर संधि है।"}, {"id": 15, "section": "sec-hindi", "q": "'नीलकमल' शब्द में कौन-सा समास है?", "options": ["द्वंद्व समास", "कर्मधारय समास", "द्विगु समास", "अव्ययीभाव समास"], "ans": 1, "exp": "जहाँ विशेषण और विशेष्य का संबंध हो ('नीला है जो कमल'), वहाँ कर्मधारय समास होता है।"}, {"id": 16, "section": "sec-hindi", "q": "'आँख का तारा होना' मुहावरे का सही अर्थ क्या है?", "options": ["बहुत क्रोधित होना", "अत्यंत प्रिय होना", "धोखा देना", "नींद आना"], "ans": 1, "exp": "'आँख का तारा होना' का अर्थ किसी का अत्यधिक प्रिय होना है।"}, {"id": 17, "section": "sec-hindi", "q": "जो सब कुछ जानता हो — वाक्यांश के लिए एक शब्द कौन-सा है?", "options": ["अल्पज्ञ", "सर्वज्ञ", "बहुज्ञ", "अज्ञ"], "ans": 1, "exp": "जो सब कुछ जानता है उसे 'सर्वज्ञ' और जो कम जानता है उसे 'अल्पज्ञ' कहते हैं।"}, {"id": 18, "section": "sec-hindi", "q": "निम्नलिखित में से शुद्ध वर्तनी वाला शब्द चुनिए:", "options": ["कवियत्री", "कवयित्री", "कविइत्री", "कवियित्री"], "ans": 1, "exp": "हिंदी वर्तनी की दृष्टि से 'कवयित्री' बिल्कुल शुद्ध रूप है।"}, {"id": 19, "section": "sec-hindi", "q": "जहाँ काव्य में शब्दों के आवृत्ति के साथ-साथ उनके अर्थ भी भिन्न हों, वहाँ कौन-सा अलंकार होता है?", "options": ["अनुप्रास अलंकार", "यमक अलंकार", "उपमा अलंकार", "रूपक अलंकार"], "ans": 1, "exp": "एक ही शब्द बार-बार आए और हर बार अर्थ अलग हो तो यमक अलंकार होता है।"}, {"id": 20, "section": "sec-hindi", "q": "प्रसिद्ध उपन्यास 'गोदान' के लेखक कौन हैं?", "options": ["जयशंकर प्रसाद", "मुंशी प्रेमचंद", "सूर्यकांत त्रिपाठी 'निराला'", "महादेवी वर्मा"], "ans": 1, "exp": "'गोदान' (1936) मुंशी प्रेमचंद का कालजयी हिंदी उपन्यास है।"}, {"id": 21, "section": "sec-maths", "q": "दो संख्याओं का अनुपात 3 : 4 है और उनका महत्तम समापवर्तक (HCF) 12 है। उन संख्याओं का लघुत्तम समापवर्त्य (LCM) क्या होगा?", "options": ["108", "120", "144", "168"], "ans": 2, "exp": "संख्याएँ = 3×12 = 36 और 4×12 = 48। LCM(36, 48) = 144।"}, {"id": 22, "section": "sec-maths", "q": "यदि किसी संख्या का 20% बराबर 150 है, तो उस संख्या का 35% कितना होगा?", "options": ["225", "250.5", "262.5", "275"], "ans": 2, "exp": "संख्या = 150 ÷ 0.20 = 750। अब 750 का 35% = 750 × 0.35 = 262.5।"}, {"id": 23, "section": "sec-maths", "q": "एक वस्तु का क्रय मूल्य ₹800 है। उसे 15% लाभ पर बेचने पर विक्रय मूल्य क्या होगा?", "options": ["₹890", "₹900", "₹920", "₹950"], "ans": 2, "exp": "विक्रय मूल्य = 800 × 115 / 100 = ₹920।"}, {"id": 24, "section": "sec-maths", "q": "₹5,000 की राशि पर 8% वार्षिक साधारण ब्याज की दर से 3 वर्षों का ब्याज कितना होगा?", "options": ["₹1,000", "₹1,150", "₹1,200", "₹1,400"], "ans": 2, "exp": "साधारण ब्याज = (5000 × 8 × 3) / 100 = ₹1,200।"}, {"id": 25, "section": "sec-maths", "q": "₹4,000 पर 10% वार्षिक दर से 2 वर्षों का वार्षिक चक्रवृद्धि ब्याज (CI) कितना होगा?", "options": ["₹800", "₹820", "₹840", "₹880"], "ans": 2, "exp": "मिश्रधन = 4000 × (1.10)² = ₹4,840। अतः CI = 4840 − 4000 = ₹840।"}, {"id": 26, "section": "sec-maths", "q": "A किसी कार्य को 12 दिनों में और B उसी कार्य को 18 दिनों में पूरा कर सकता है। दोनों मिलकर उसे कितने दिनों में पूरा करेंगे?", "options": ["6.5 दिन", "7.2 दिन", "7.5 दिन", "8.0 दिन"], "ans": 1, "exp": "एक साथ 1 दिन का कार्य = 1/12 + 1/18 = 5/36। कुल समय = 36/5 = 7.2 दिन।"}, {"id": 27, "section": "sec-maths", "q": "180 मीटर लंबी एक रेलगाड़ी किसी खंभे को 9 सेकंड में पार करती है। रेलगाड़ी की चाल (किमी/घंटा में) क्या है?", "options": ["60 किमी/घंटा", "65 किमी/घंटा", "72 किमी/घंटा", "80 किमी/घंटा"], "ans": 2, "exp": "चाल = 180 / 9 = 20 मी/सेकंड। किमी/घंटा में = 20 × 18/5 = 72 किमी/घंटा।"}, {"id": 28, "section": "sec-maths", "q": "5 संख्याओं का औसत 24 है। यदि उनमें से एक संख्या 32 को हटा दिया जाए, तो शेष 4 संख्याओं का औसत क्या होगा?", "options": ["20", "21", "22", "23"], "ans": 2, "exp": "5 संख्याओं का योग = 5×24 = 120। शेष 4 का योग = 120 − 32 = 88। औसत = 88/4 = 22।"}, {"id": 29, "section": "sec-maths", "q": "₹1,200 को A और B के बीच 5 : 7 के अनुपात में बाँटा गया है। B का हिस्सा कितना होगा?", "options": ["₹500", "₹600", "₹700", "₹750"], "ans": 2, "exp": "कुल भाग = 5 + 7 = 12। B का हिस्सा = (1200 × 7) / 12 = ₹700।"}, {"id": 30, "section": "sec-maths", "q": "एक आयत का क्षेत्रफल 240 वर्ग सेमी है और उसकी लंबाई 16 सेमी है। उस आयत का परिमाप कितना होगा?", "options": ["56 सेमी", "60 सेमी", "62 सेमी", "64 सेमी"], "ans": 2, "exp": "चौड़ाई = 240 / 16 = 15 सेमी। परिमाप = 2 × (16 + 15) = 62 सेमी।"}, {"id": 31, "section": "sec-reasoning", "q": "दी गई संख्या श्रृंखला को पूरा कीजिए: 3, 7, 15, 31, 63, ?", "options": ["125", "126", "127", "129"], "ans": 2, "exp": "प्रत्येक पद पिछले पद का (×2 + 1) है: 63 × 2 + 1 = 127।"}, {"id": 32, "section": "sec-reasoning", "q": "दी गई संख्या श्रृंखला में अगला पद क्या होगा? 2, 6, 12, 20, 30, ?", "options": ["36", "40", "42", "44"], "ans": 2, "exp": "अंतर क्रमशः +4, +6, +8, +10 है; अतः अगला अंतर +12 होगा: 30 + 12 = 42।"}, {"id": 33, "section": "sec-reasoning", "q": "यदि किसी कूट भाषा में POLICE को QPMJDF लिखा जाता है, तो उसी भाषा में CONSTABLE को कैसे लिखा जाएगा?", "options": ["DPOTUBCMF", "DPOTUBCLF", "DQOTUBCMF", "DPOSUBCMF"], "ans": 0, "exp": "प्रत्येक अक्षर में +1 जोड़ा गया है: C→D, O→P, N→O, S→T, T→U, A→B, B→C, L→M, E→F।"}, {"id": 34, "section": "sec-reasoning", "q": "एक व्यक्ति उत्तर दिशा की ओर 6 किमी चलता है, फिर पूर्व की ओर मुड़कर 8 किमी चलता है। प्रारंभिक बिंदु से उसकी न्यूनतम दूरी कितनी है?", "options": ["9 किमी", "10 किमी", "12 किमी", "14 किमी"], "ans": 1, "exp": "पाइथागोरस प्रमेय से: √(6² + 8²) = √(36 + 64) = √100 = 10 किमी।"}, {"id": 35, "section": "sec-reasoning", "q": "40 विद्यार्थियों की एक पंक्ति में रवि का स्थान बाएँ से 14वाँ है। दाएँ से उसका स्थान कौन-सा होगा?", "options": ["25वाँ", "26वाँ", "27वाँ", "28वाँ"], "ans": 2, "exp": "दाएँ से स्थान = कुल − बाएँ से स्थान + 1 = 40 − 14 + 1 = 27वाँ।"}, {"id": 36, "section": "sec-reasoning", "q": "घड़ी में 3:30 बजे घंटे और मिनट की सुइयों के बीच कितने डिग्री का कोण बनेगा?", "options": ["60°", "75°", "80°", "90°"], "ans": 1, "exp": "सूत्र |30H − 5.5M| से = |30×3 − 5.5×30| = |90 − 165| = 75°।"}, {"id": 37, "section": "sec-reasoning", "q": "निम्नलिखित अक्षर श्रृंखला में अगला अक्षर कौन-सा होगा? B, E, H, K, N, ?", "options": ["O", "P", "Q", "R"], "ans": 2, "exp": "प्रत्येक अक्षर में +3 का अंतर है: N (14) + 3 = 17वाँ अक्षर Q।"}, {"id": 38, "section": "sec-reasoning", "q": "एक महिला की ओर इशारा करते हुए अमित ने कहा, \"वह मेरे दादाजी के इकलौते पुत्र की पुत्री है।\" वह महिला अमित की कौन है?", "options": ["माँ", "बहन", "चाची", "भतीजी"], "ans": 1, "exp": "दादाजी का इकलौता पुत्र = अमित का पिता। पिता की पुत्री = अमित की बहन।"}, {"id": 39, "section": "sec-reasoning", "q": "दिए गए विकल्पों में से सही समरूपता चुनिए — पुस्तक : लेखक :: फिल्म : ?", "options": ["दर्शक", "अभिनेता", "निर्देशक", "सिनेमाघर"], "ans": 2, "exp": "जिस प्रकार पुस्तक का निर्माण लेखक करता है, उसी प्रकार फिल्म का निर्देशन निर्देशक करता है।"}, {"id": 40, "section": "sec-reasoning", "q": "निम्नलिखित चार संख्याओं में से विषम (असंगत) संख्या चुनिए:", "options": ["121", "144", "169", "192"], "ans": 3, "exp": "121 (11²), 144 (12²) और 169 (13²) पूर्ण वर्ग हैं, जबकि 192 पूर्ण वर्ग नहीं है।"}];
+const TOTAL_DURATION_SEC = 32 * 60;
+const LETTERS = ["A", "B", "C", "D"];
+
+let state = {
+  currentIdx: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  visited: Array(QUESTIONS.length).fill(false),
+  marked: Array(QUESTIONS.length).fill(false),
+  timeLeft: TOTAL_DURATION_SEC,
+  timerId: null,
+  negMark: 0,
+  startTs: 0,
+  timeUsedSec: 0,
+};
+
+// Render locked 10-test pack preview
+(function renderPack() {
+  const g = document.getElementById("packGrid");
+  let html = "";
+  for (let i = 1; i <= 10; i++) {
+    html += `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center">
+      <div class="text-xs font-extrabold text-[#0d2847]">Full Mock #${i}</div>
+      <div class="text-[10px] text-slate-500 mt-0.5">150 Q • 120 Min</div>
+      <div class="text-[10px] font-bold text-amber-700 mt-1">🔒 Coming Soon</div>
+    </div>`;
+  }
+  g.innerHTML = html;
+})();
+
+function showView(name) {
+  ["Hub", "Instructions", "Exam", "Result"].forEach(v => {
+    document.getElementById("view" + v).classList.toggle("hidden", v.toLowerCase() !== name);
+  });
+  const timerWrap = document.getElementById("headerTimerWrap");
+  const navBtns = document.getElementById("headerNavBtns");
+  if (name === "exam") {
+    timerWrap.classList.remove("hidden");
+    timerWrap.classList.add("flex");
+    navBtns.classList.add("hidden");
+  } else {
+    timerWrap.classList.add("hidden");
+    timerWrap.classList.remove("flex");
+    navBtns.classList.remove("hidden");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openInstructions() {
+  showView("instructions");
+}
+
+function formatMMSS(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function startExam() {
+  const checked = document.querySelector('input[name="negMode"]:checked');
+  state.negMark = checked ? parseFloat(checked.value) : 0;
+  state.currentIdx = 0;
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.visited = Array(QUESTIONS.length).fill(false);
+  state.marked = Array(QUESTIONS.length).fill(false);
+  state.timeLeft = TOTAL_DURATION_SEC;
+  state.startTs = Date.now();
+  if (state.timerId) clearInterval(state.timerId);
+
+  document.getElementById("negBadge").textContent = state.negMark > 0 ? `-${state.negMark}` : "0";
+  document.getElementById("negBadge").className = state.negMark > 0
+    ? "px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold border border-rose-200"
+    : "px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-bold border border-slate-200";
+
+  const tEl = document.getElementById("headerTimer");
+  tEl.classList.remove("timer-danger");
+  tEl.textContent = formatMMSS(state.timeLeft);
+
+  showView("exam");
+  renderQuestion();
+
+  state.timerId = setInterval(() => {
+    state.timeLeft--;
+    tEl.textContent = formatMMSS(state.timeLeft);
+    if (state.timeLeft <= 300) tEl.classList.add("timer-danger");
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerId);
+      finishExam();
+    }
+  }, 1000);
+}
+
+function getStatusClass(i) {
+  const hasAns = state.answers[i] !== null;
+  if (state.marked[i] && hasAns) return "st-marked-ans";
+  if (state.marked[i]) return "st-marked";
+  if (hasAns) return "st-answered";
+  if (state.visited[i]) return "st-not-answered";
+  return "st-not-visited";
+}
+
+function renderSectionTabs() {
+  const curSec = QUESTIONS[state.currentIdx].section;
+  const wrap = document.getElementById("sectionTabs");
+  wrap.innerHTML = SECTIONS.map(sec => {
+    const active = sec.id === curSec;
+    const firstIdx = QUESTIONS.findIndex(q => q.section === sec.id);
+    return `<button onclick="jumpTo(${firstIdx})" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#0d2847] text-amber-300 shadow' : 'bg-white text-slate-700 hover:bg-blue-50 border border-slate-200'}">${sec.label}</button>`;
+  }).join("");
+}
+
+function renderPalette() {
+  const grid = document.getElementById("paletteGrid");
+  let cAns = 0, cNotAns = 0, cMark = 0, cNotVis = 0;
+  grid.innerHTML = QUESTIONS.map((q, i) => {
+    const cls = getStatusClass(i);
+    if (state.marked[i]) cMark++;
+    else if (state.answers[i] !== null) cAns++;
+    else if (state.visited[i]) cNotAns++;
+    else cNotVis++;
+    return `<button onclick="jumpTo(${i})" class="pal-btn h-9 rounded-lg text-xs font-bold ${cls} ${i === state.currentIdx ? 'pal-current' : ''}">${q.id}</button>`;
+  }).join("");
+  const totalAns = state.answers.filter(a => a !== null).length;
+  document.getElementById("palSummary").textContent = `${totalAns}/${QUESTIONS.length} Answered`;
+  document.getElementById("cntAns").textContent = cAns;
+  document.getElementById("cntNotAns").textContent = cNotAns;
+  document.getElementById("cntMark").textContent = cMark;
+  document.getElementById("cntNotVis").textContent = cNotVis;
+}
+
+function renderQuestion() {
+  const i = state.currentIdx;
+  state.visited[i] = true;
+  const q = QUESTIONS[i];
+  document.getElementById("qNumLabel").textContent = q.id;
+  document.getElementById("qText").textContent = q.q;
+
+  const optWrap = document.getElementById("optionsWrap");
+  optWrap.innerHTML = q.options.map((opt, oi) => {
+    const selected = state.answers[i] === oi;
+    return `<button type="button" onclick="selectOpt(${oi})" class="w-full text-left p-3.5 rounded-xl border-2 flex items-center gap-3 transition ${selected ? 'border-blue-600 bg-blue-50 text-blue-950 font-bold' : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50 text-slate-800'}">
+      <span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-xs font-black ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-300'}">${LETTERS[oi]}</span>
+      <span class="text-sm sm:text-base">${opt}</span>
+    </button>`;
+  }).join("");
+
+  renderSectionTabs();
+  renderPalette();
+}
+
+function selectOpt(oi) {
+  state.answers[state.currentIdx] = oi;
+  renderQuestion();
+}
+
+function jumpTo(idx) {
+  state.currentIdx = idx;
+  renderQuestion();
+}
+
+function prevQ() {
+  if (state.currentIdx > 0) {
+    state.currentIdx--;
+    renderQuestion();
+  }
+}
+
+function saveNext() {
+  state.marked[state.currentIdx] = false;
+  if (state.currentIdx < QUESTIONS.length - 1) {
+    state.currentIdx++;
+    renderQuestion();
+  } else {
+    renderPalette();
+  }
+}
+
+function markReviewNext() {
+  state.marked[state.currentIdx] = true;
+  if (state.currentIdx < QUESTIONS.length - 1) {
+    state.currentIdx++;
+    renderQuestion();
+  } else {
+    renderPalette();
+  }
+}
+
+function clearResponse() {
+  state.answers[state.currentIdx] = null;
+  state.marked[state.currentIdx] = false;
+  renderQuestion();
+}
+
+function openSubmitModal() {
+  const ans = state.answers.filter(a => a !== null).length;
+  const mark = state.marked.filter(Boolean).length;
+  const unans = QUESTIONS.length - ans;
+  document.getElementById("submitModalStats").innerHTML = `
+    <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Answered<div class="text-lg font-black">${ans}</div></div>
+    <div class="p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Unanswered<div class="text-lg font-black">${unans}</div></div>
+    <div class="p-2.5 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">Marked<div class="text-lg font-black">${mark}</div></div>`;
+  document.getElementById("submitModal").classList.remove("hidden");
+}
+
+function closeSubmitModal() {
+  document.getElementById("submitModal").classList.add("hidden");
+}
+
+function finishExam() {
+  closeSubmitModal();
+  if (state.timerId) clearInterval(state.timerId);
+  state.timeUsedSec = TOTAL_DURATION_SEC - Math.max(0, state.timeLeft);
+
+  let correct = 0, wrong = 0, skip = 0;
+  const secStats = {};
+  SECTIONS.forEach(s => secStats[s.id] = { label: s.label, c: 0, w: 0, s: 0 });
+
+  QUESTIONS.forEach((q, i) => {
+    const a = state.answers[i];
+    if (a === null) { skip++; secStats[q.section].s++; }
+    else if (a === q.ans) { correct++; secStats[q.section].c++; }
+    else { wrong++; secStats[q.section].w++; }
+  });
+
+  const score = Math.max(0, (correct * 2) - (wrong * state.negMark));
+  const attempted = correct + wrong;
+  const acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+  document.getElementById("resScore").textContent = `${Number.isInteger(score) ? score : score.toFixed(1)} / 80`;
+  document.getElementById("resCorrect").textContent = correct;
+  document.getElementById("resWrong").textContent = wrong;
+  document.getElementById("resSkip").textContent = skip;
+  document.getElementById("resAcc").textContent = `${acc}% Accuracy`;
+  document.getElementById("resTime").textContent = `समय: ${formatMMSS(state.timeUsedSec)} / 32:00`;
+
+  document.getElementById("resSecBody").innerHTML = SECTIONS.map(s => {
+    const st = secStats[s.id];
+    const m = Math.max(0, (st.c * 2) - (st.w * state.negMark));
+    return `<tr>
+      <td class="px-3 py-2 font-bold text-slate-800">${st.label}</td>
+      <td class="px-3 py-2 text-center font-bold text-emerald-700">${st.c}</td>
+      <td class="px-3 py-2 text-center font-bold text-rose-700">${st.w}</td>
+      <td class="px-3 py-2 text-center text-slate-500">${st.s}</td>
+      <td class="px-3 py-2 text-center font-black text-[#0d2847]">${Number.isInteger(m) ? m : m.toFixed(1)} / 20</td>
+    </tr>`;
+  }).join("");
+
+  renderSolutions("all");
+  showView("result");
+}
+
+function renderSolutions(filter) {
+  document.querySelectorAll("#solFilters button").forEach(b => {
+    const active = b.dataset.f === filter;
+    b.className = active
+      ? "px-3 py-1.5 rounded-lg bg-[#0d2847] text-white"
+      : "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300";
+  });
+
+  const list = document.getElementById("solutionsList");
+  const items = QUESTIONS.map((q, i) => ({ q, i, a: state.answers[i] })).filter(({ q, a }) => {
+    if (filter === "all") return true;
+    if (filter === "correct") return a === q.ans;
+    if (filter === "wrong") return a !== null && a !== q.ans;
+    if (filter === "skip") return a === null;
+    return true;
+  });
+
+  if (!items.length) {
+    list.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">इस श्रेणी में कोई प्रश्न नहीं है।</div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(({ q, a }) => {
+    const isSkip = a === null;
+    const isRight = a === q.ans;
+    const badge = isSkip
+      ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">Skipped</span>`
+      : isRight
+      ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Correct (+2)</span>`
+      : `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Wrong (${state.negMark > 0 ? '-' + state.negMark : '0'})</span>`;
+    return `<div class="p-4 rounded-xl border ${isSkip ? 'border-slate-200 bg-slate-50/50' : isRight ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'} space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div class="font-bold text-sm text-slate-900"><span class="text-[#0d2847]">Q${q.id}.</span> ${q.q}</div>
+        ${badge}
+      </div>
+      <div class="text-xs sm:text-sm space-y-1">
+        <div><span class="font-bold text-emerald-700">सही उत्तर:</span> (${LETTERS[q.ans]}) ${q.options[q.ans]}</div>
+        ${!isSkip && !isRight ? `<div><span class="font-bold text-rose-700">आपका उत्तर:</span> (${LETTERS[a]}) ${q.options[a]}</div>` : ""}
+        <div class="text-slate-600 bg-white/80 p-2 rounded-lg border border-slate-200/80"><span class="font-bold text-blue-800">व्याख्या:</span> ${q.exp}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+document.querySelectorAll("#solFilters button").forEach(btn => {
+  btn.addEventListener("click", () => renderSolutions(btn.dataset.f));
+});
+</script>
+</body>
+</html>
