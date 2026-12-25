@@ -23,6 +23,48 @@ PRACTICE_PDFS = [
         "url": "/pdfs/up_police_constable_2026_practice_set.pdf",
         "btn": "फ्री सैंपल PDF डाउनलोड करें",
     },
+    {
+        "match": "rrb-group-d",
+        "title": "Railway RRB Group D (Level-1) — Free Model Test 1",
+        "subtitle": "40 प्रश्न (विज्ञान, गणित, रीजनिंग, GA) • सत्यापित उत्तर कुंजी व व्याख्या सहित (मॉडल अभ्यास सेट)",
+        "url": "/pdfs/rrbgroupd2026practiceset1.pdf",
+        "btn": "टेस्ट 1 PDF डाउनलोड करें",
+    },
+    {
+        "match": "rrb-group-d",
+        "title": "Railway RRB Group D (Level-1) — Free Model Test 2",
+        "subtitle": "40 नए प्रश्न (विज्ञान, गणित, रीजनिंग, GA) • सत्यापित उत्तर कुंजी व व्याख्या सहित (मॉडल अभ्यास सेट)",
+        "url": "/pdfs/rrbgroupd2026practiceset2.pdf",
+        "btn": "टेस्ट 2 PDF डाउनलोड करें",
+    },
+    {
+        "match": "up-police-si",
+        "title": "UP Police Sub Inspector (SI) — Free Model Test 1",
+        "subtitle": "40 प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
+        "url": "/pdfs/uppolicesi2026practiceset1.pdf",
+        "btn": "टेस्ट 1 PDF डाउनलोड करें",
+    },
+    {
+        "match": "up-police-si",
+        "title": "UP Police Sub Inspector (SI) — Free Model Test 2",
+        "subtitle": "40 नए प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
+        "url": "/pdfs/uppolicesi2026practiceset2.pdf",
+        "btn": "टेस्ट 2 PDF डाउनलोड करें",
+    },
+    {
+        "match": "up-police-sub-inspector",
+        "title": "UP Police Sub Inspector (SI) — Free Model Test 1",
+        "subtitle": "40 प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
+        "url": "/pdfs/uppolicesi2026practiceset1.pdf",
+        "btn": "टेस्ट 1 PDF डाउनलोड करें",
+    },
+    {
+        "match": "up-police-sub-inspector",
+        "title": "UP Police Sub Inspector (SI) — Free Model Test 2",
+        "subtitle": "40 नए प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
+        "url": "/pdfs/uppolicesi2026practiceset2.pdf",
+        "btn": "टेस्ट 2 PDF डाउनलोड करें",
+    },
 ]
 
 
@@ -216,7 +258,10 @@ def build_seo_meta(row):
             f"{dept} की परीक्षा <strong>{esc(title)}</strong> के लिए आधिकारिक सिलेबस व एग्जाम पैटर्न नीचे दिए गए लिंक से PDF में डाउनलोड करें।"
         )
     else:
-        has_mock = "up police constable" in title.lower() or "constable-special-security" in title.lower()
+        has_mock = any(k in title.lower() for k in [
+            "up police constable", "constable-special-security",
+            "rrb group d", "up police sub inspector", "up police si"
+        ])
         ld_short = _short_date(last_date)
         tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {ld_short}" if ld_short else "Apply Online")
         if posts_short and len(f"{core} — {posts_short} | {tail}") <= 68:
