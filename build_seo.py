@@ -120,6 +120,25 @@ def _compact_posts(posts, title):
     return f"{m.group(0)} Posts" if m else (posts.strip() if len(posts.strip()) <= 16 else "")
 
 
+def _short_date(date_str):
+    """Extract clean DD/MM/YYYY date for crisp SERP titles."""
+    m = re.search(r"(\d{2}/\d{2}/\d{4})", date_str or "")
+    return m.group(1) if m else ""
+
+
+def infer_domicile_badge(row):
+    """Return (label, css_classes) for prominent top-of-page पात्रता / Domicile badge."""
+    elig = f"{row.get('Eligibility Details', '')}".lower()
+    full = f"{row.get('Title', '')} {row.get('Department', '')} {row.get('Sector', '')} {row.get('Eligibility Details', '')}".lower()
+    if "all india" in full or "सभी राज्य" in elig or "अन्य राज्य" in elig:
+        if "सामान्य" in elig or "ur श्रेणी" in elig:
+            return ("पात्रता: All India (अन्य राज्य UR श्रेणी में पात्र)", "bg-emerald-50 text-emerald-800 border-emerald-300")
+        return ("पात्रता: All India (सभी राज्यों के अभ्यर्थी पात्र)", "bg-emerald-50 text-emerald-800 border-emerald-300")
+    if "domicile" in elig or "मूल निवासी" in elig or "permanent resident" in elig or "bonafide" in elig:
+        return ("पात्रता: संबंधित राज्य का Domicile / मूल निवासी अनिवार्य", "bg-amber-50 text-amber-900 border-amber-300")
+    return ("पात्रता: आवेदन से पहले आधिकारिक नोटिफिकेशन में राज्य/श्रेणी शर्त जांचें", "bg-slate-100 text-slate-700 border-slate-300")
+
+
 def build_seo_meta(row):
     rtype = (row.get("Type") or "").strip().lower()
     title = clean_val(row.get("Title"), "Govt Job Update 2026")
@@ -152,7 +171,8 @@ def build_seo_meta(row):
         )
     elif rtype == "admit":
         has_admit = any(w in t_low for w in ["admit card", "hall ticket", "call letter", "city slip"])
-        date_bit = f" ({exam_date})" if exam_date and len(exam_date) <= 12 else ""
+        ed_short = _short_date(exam_date)
+        date_bit = f" ({ed_short})" if ed_short else ""
         hook = f"Out{date_bit}: Download Link" if has_admit else f"Admit Card Out{date_bit}"
         page_title = f"{core} {hook}"
         bank_kw = "Bank Exam Admit Card 2026, " if is_bank_related(row) else ""
@@ -197,7 +217,8 @@ def build_seo_meta(row):
         )
     else:
         has_mock = "up police constable" in title.lower() or "constable-special-security" in title.lower()
-        tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {last_date}" if last_date and len(last_date) <= 12 else "Apply Online")
+        ld_short = _short_date(last_date)
+        tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {ld_short}" if ld_short else "Apply Online")
         if posts_short and len(f"{core} — {posts_short} | {tail}") <= 68:
             page_title = f"{core} — {posts_short} | {tail}"
         else:
@@ -422,6 +443,8 @@ def build_job_schema(row, slug, page_title, meta_desc):
 def build_static_page(row, slug, related_rows):
     canonical = f"{BASE_URL}/jobs/{slug}/"
     rtype = (row.get("Type") or "").strip().lower()
+    status_l = (row.get("Status") or "").strip().lower()
+    is_upcoming = status_l == "upcoming" or "आगामी" in status_l
     type_badge = (
         "JOB" if rtype == "job" else
         "ADMIT CARD" if rtype == "admit" else
@@ -429,6 +452,11 @@ def build_static_page(row, slug, related_rows):
         "ANSWER KEY" if rtype == "answer_key" else
         "SYLLABUS" if rtype == "syllabus" else "UPDATE"
     )
+    upcoming_chip = (
+        '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">UPCOMING</span>'
+        if is_upcoming else ""
+    )
+    dom_label, dom_cls = infer_domicile_badge(row)
     cat_label = (
         "लेटेस्ट जॉब्स (Latest Jobs)" if rtype == "job" else
         "एडमिट कार्ड (Admit Card)" if rtype == "admit" else
@@ -508,11 +536,16 @@ def build_static_page(row, slug, related_rows):
     <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">{esc(type_badge)}</span>
+        {upcoming_chip}
         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">{esc(row['Sector'])}</span>
       </div>
 
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">{esc(row['Title'])}</h1>
       <p class="text-sm sm:text-base text-slate-600 font-medium mt-1.5">{esc(row['Department'])}</p>
+
+      <div class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-bold {dom_cls}">
+        {esc(dom_label)}
+      </div>
 
       <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
         <strong>संक्षिप्त अधिसूचना (Short Information):</strong> {short_info_html}
@@ -787,8 +820,8 @@ def main():
     active_rows = [
         r for r in all_rows
         if (r.get("Title") or "").strip() and (
-            (st := (r.get("Status") or "").strip().lower()) == "active"
-            or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st
+            (st := (r.get("Status") or "").strip().lower()) in ("active", "upcoming")
+            or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st or "आगामी" in st
         )
     ]
     used_slugs = set()
