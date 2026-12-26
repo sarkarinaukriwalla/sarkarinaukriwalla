@@ -23,48 +23,6 @@ PRACTICE_PDFS = [
         "url": "/pdfs/up_police_constable_2026_practice_set.pdf",
         "btn": "फ्री सैंपल PDF डाउनलोड करें",
     },
-    {
-        "match": "rrb-group-d",
-        "title": "Railway RRB Group D (Level-1) — Free Model Test 1",
-        "subtitle": "40 प्रश्न (विज्ञान, गणित, रीजनिंग, GA) • सत्यापित उत्तर कुंजी व व्याख्या सहित (मॉडल अभ्यास सेट)",
-        "url": "/pdfs/rrbgroupd2026practiceset1.pdf",
-        "btn": "टेस्ट 1 PDF डाउनलोड करें",
-    },
-    {
-        "match": "rrb-group-d",
-        "title": "Railway RRB Group D (Level-1) — Free Model Test 2",
-        "subtitle": "40 नए प्रश्न (विज्ञान, गणित, रीजनिंग, GA) • सत्यापित उत्तर कुंजी व व्याख्या सहित (मॉडल अभ्यास सेट)",
-        "url": "/pdfs/rrbgroupd2026practiceset2.pdf",
-        "btn": "टेस्ट 2 PDF डाउनलोड करें",
-    },
-    {
-        "match": "up-police-si",
-        "title": "UP Police Sub Inspector (SI) — Free Model Test 1",
-        "subtitle": "40 प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
-        "url": "/pdfs/uppolicesi2026practiceset1.pdf",
-        "btn": "टेस्ट 1 PDF डाउनलोड करें",
-    },
-    {
-        "match": "up-police-si",
-        "title": "UP Police Sub Inspector (SI) — Free Model Test 2",
-        "subtitle": "40 नए प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
-        "url": "/pdfs/uppolicesi2026practiceset2.pdf",
-        "btn": "टेस्ट 2 PDF डाउनलोड करें",
-    },
-    {
-        "match": "up-police-sub-inspector",
-        "title": "UP Police Sub Inspector (SI) — Free Model Test 1",
-        "subtitle": "40 प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
-        "url": "/pdfs/uppolicesi2026practiceset1.pdf",
-        "btn": "टेस्ट 1 PDF डाउनलोड करें",
-    },
-    {
-        "match": "up-police-sub-inspector",
-        "title": "UP Police Sub Inspector (SI) — Free Model Test 2",
-        "subtitle": "40 नए प्रश्न (हिंदी, मूलविधि/संविधान/GK, गणित, रीजनिंग) • सत्यापित उत्तर कुंजी व व्याख्या सहित",
-        "url": "/pdfs/uppolicesi2026practiceset2.pdf",
-        "btn": "टेस्ट 2 PDF डाउनलोड करें",
-    },
 ]
 
 
@@ -162,25 +120,6 @@ def _compact_posts(posts, title):
     return f"{m.group(0)} Posts" if m else (posts.strip() if len(posts.strip()) <= 16 else "")
 
 
-def _short_date(date_str):
-    """Extract clean DD/MM/YYYY date for crisp SERP titles."""
-    m = re.search(r"(\d{2}/\d{2}/\d{4})", date_str or "")
-    return m.group(1) if m else ""
-
-
-def infer_domicile_badge(row):
-    """Return (label, css_classes) for prominent top-of-page पात्रता / Domicile badge."""
-    elig = f"{row.get('Eligibility Details', '')}".lower()
-    full = f"{row.get('Title', '')} {row.get('Department', '')} {row.get('Sector', '')} {row.get('Eligibility Details', '')}".lower()
-    if "all india" in full or "सभी राज्य" in elig or "अन्य राज्य" in elig:
-        if "सामान्य" in elig or "ur श्रेणी" in elig:
-            return ("पात्रता: All India (अन्य राज्य UR श्रेणी में पात्र)", "bg-emerald-50 text-emerald-800 border-emerald-300")
-        return ("पात्रता: All India (सभी राज्यों के अभ्यर्थी पात्र)", "bg-emerald-50 text-emerald-800 border-emerald-300")
-    if "domicile" in elig or "मूल निवासी" in elig or "permanent resident" in elig or "bonafide" in elig:
-        return ("पात्रता: संबंधित राज्य का Domicile / मूल निवासी अनिवार्य", "bg-amber-50 text-amber-900 border-amber-300")
-    return ("पात्रता: आवेदन से पहले आधिकारिक नोटिफिकेशन में राज्य/श्रेणी शर्त जांचें", "bg-slate-100 text-slate-700 border-slate-300")
-
-
 def build_seo_meta(row):
     rtype = (row.get("Type") or "").strip().lower()
     title = clean_val(row.get("Title"), "Govt Job Update 2026")
@@ -213,8 +152,7 @@ def build_seo_meta(row):
         )
     elif rtype == "admit":
         has_admit = any(w in t_low for w in ["admit card", "hall ticket", "call letter", "city slip"])
-        ed_short = _short_date(exam_date)
-        date_bit = f" ({ed_short})" if ed_short else ""
+        date_bit = f" ({exam_date})" if exam_date and len(exam_date) <= 12 else ""
         hook = f"Out{date_bit}: Download Link" if has_admit else f"Admit Card Out{date_bit}"
         page_title = f"{core} {hook}"
         bank_kw = "Bank Exam Admit Card 2026, " if is_bank_related(row) else ""
@@ -258,12 +196,8 @@ def build_seo_meta(row):
             f"{dept} की परीक्षा <strong>{esc(title)}</strong> के लिए आधिकारिक सिलेबस व एग्जाम पैटर्न नीचे दिए गए लिंक से PDF में डाउनलोड करें।"
         )
     else:
-        has_mock = any(k in title.lower() for k in [
-            "up police constable", "constable-special-security",
-            "rrb group d", "up police sub inspector", "up police si"
-        ])
-        ld_short = _short_date(last_date)
-        tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {ld_short}" if ld_short else "Apply Online")
+        has_mock = "up police constable" in title.lower() or "constable-special-security" in title.lower()
+        tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {last_date}" if last_date and len(last_date) <= 12 else "Apply Online")
         if posts_short and len(f"{core} — {posts_short} | {tail}") <= 68:
             page_title = f"{core} — {posts_short} | {tail}"
         else:
@@ -488,8 +422,6 @@ def build_job_schema(row, slug, page_title, meta_desc):
 def build_static_page(row, slug, related_rows):
     canonical = f"{BASE_URL}/jobs/{slug}/"
     rtype = (row.get("Type") or "").strip().lower()
-    status_l = (row.get("Status") or "").strip().lower()
-    is_upcoming = status_l == "upcoming" or "आगामी" in status_l
     type_badge = (
         "JOB" if rtype == "job" else
         "ADMIT CARD" if rtype == "admit" else
@@ -497,11 +429,6 @@ def build_static_page(row, slug, related_rows):
         "ANSWER KEY" if rtype == "answer_key" else
         "SYLLABUS" if rtype == "syllabus" else "UPDATE"
     )
-    upcoming_chip = (
-        '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">UPCOMING</span>'
-        if is_upcoming else ""
-    )
-    dom_label, dom_cls = infer_domicile_badge(row)
     cat_label = (
         "लेटेस्ट जॉब्स (Latest Jobs)" if rtype == "job" else
         "एडमिट कार्ड (Admit Card)" if rtype == "admit" else
@@ -581,16 +508,11 @@ def build_static_page(row, slug, related_rows):
     <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">{esc(type_badge)}</span>
-        {upcoming_chip}
         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">{esc(row['Sector'])}</span>
       </div>
 
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">{esc(row['Title'])}</h1>
       <p class="text-sm sm:text-base text-slate-600 font-medium mt-1.5">{esc(row['Department'])}</p>
-
-      <div class="mt-3 inline-flex items-center px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-bold {dom_cls}">
-        {esc(dom_label)}
-      </div>
 
       <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
         <strong>संक्षिप्त अधिसूचना (Short Information):</strong> {short_info_html}
@@ -858,6 +780,259 @@ def generate_legal_pages():
     return urls
 
 
+
+# ---------------------------------------------------------------------------
+# HOMEPAGE HIGH-CTR META & DEDICATED SEWAYOJAN PORTAL LANDING PAGE
+# ---------------------------------------------------------------------------
+HOMEPAGE_SEO_TITLE = "Sarkari Naukri 2026: Latest Govt Jobs, Result & Admit Card Today"
+HOMEPAGE_SEO_DESC = (
+    "आज की ताज़ा सरकारी नौकरी (2026) — SSC, Railway, Bank, Police, राज्य भर्ती, "
+    "एडमिट कार्ड, रिजल्ट व सेवायोजन पोर्टल अपडेट। सीधे आधिकारिक PDF व Apply लिंक।"
+)
+
+
+def update_homepage_ctr_meta(idx_html):
+    """Ensure homepage <title>, description, OG & Twitter tags use high-CTR copy."""
+    if re.search(r"<title>.*?</title>", idx_html, flags=re.S | re.I):
+        idx_html = re.sub(
+            r"<title>.*?</title>",
+            f"<title>{esc(HOMEPAGE_SEO_TITLE)}</title>",
+            idx_html,
+            count=1,
+            flags=re.S | re.I,
+        )
+    meta_patterns = [
+        (r'<meta\s+name=["\']description["\']\s+content=["\'].*?["\']\s*/?>', f'<meta name="description" content="{esc(HOMEPAGE_SEO_DESC)}">'),
+        (r'<meta\s+property=["\']og:title["\']\s+content=["\'].*?["\']\s*/?>', f'<meta property="og:title" content="{esc(HOMEPAGE_SEO_TITLE)}">'),
+        (r'<meta\s+property=["\']og:description["\']\s+content=["\'].*?["\']\s*/?>', f'<meta property="og:description" content="{esc(HOMEPAGE_SEO_DESC)}">'),
+        (r'<meta\s+name=["\']twitter:title["\']\s+content=["\'].*?["\']\s*/?>', f'<meta name="twitter:title" content="{esc(HOMEPAGE_SEO_TITLE)}">'),
+        (r'<meta\s+name=["\']twitter:description["\']\s+content=["\'].*?["\']\s*/?>', f'<meta name="twitter:description" content="{esc(HOMEPAGE_SEO_DESC)}">'),
+    ]
+    for pat, repl in meta_patterns:
+        if re.search(pat, idx_html, flags=re.I | re.S):
+            idx_html = re.sub(pat, repl, idx_html, count=1, flags=re.I | re.S)
+    return idx_html
+
+
+def generate_sewayojan_page(newest_first):
+    """Generate dedicated SEO landing page for सेवायोजन पोर्टल (UP Sewayojan)."""
+    slug = "sewayojan-portal"
+    page_dir = os.path.join(BASE_DIR, slug)
+    os.makedirs(page_dir, exist_ok=True)
+    canonical = f"{BASE_URL}/{slug}/"
+    page_title = "सेवायोजन पोर्टल 2026: UP Sewayojan Registration, Login & Rojgar Sangam"
+    meta_desc = (
+        "UP सेवायोजन पोर्टल (sewayojan.up.nic.in) 2026 — नया रजिस्ट्रेशन, लॉगिन, "
+        "आउटसोर्सिंग भर्ती, रोजगार संगम मेला और आज की ताज़ा UP सरकारी नौकरियां।"
+    )
+
+    up_jobs = [
+        r for r in newest_first
+        if (r.get("Type") or "").strip().lower() == "job"
+        and any(k in f"{r.get('Title','')} {r.get('Department','')} {r.get('Sector','')}".lower()
+                for k in ["up ", "uttar pradesh", "uppsc", "upsssc", "lucknow", "prayagraj", "noida", "varanasi", "sewayojan"])
+    ][:10]
+    if not up_jobs:
+        up_jobs = [r for r in newest_first if (r.get("Type") or "").strip().lower() == "job"][:8]
+
+    jobs_html = "\n".join(
+        f'<a href="/jobs/{esc(r["slug"])}/" class="block p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition">'
+        f'<div class="font-bold text-sm text-slate-900">{esc(r["Title"])}</div>'
+        f'<div class="text-xs text-slate-500 mt-1">{esc(r["Department"])} &bull; <span class="text-blue-700 font-semibold">{esc(r["Total Posts"])}</span> &bull; अंतिम तिथि: {esc(r["Last Date"])}</div>'
+        f'</a>'
+        for r in up_jobs
+    )
+
+    breadcrumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "सेवायोजन पोर्टल 2026", "item": canonical},
+        ],
+    }
+    faq_schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "सेवायोजन पोर्टल (UP Sewayojan) की आधिकारिक वेबसाइट क्या है?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "उत्तर प्रदेश सेवायोजन पोर्टल (रोजगार संगम) की आधिकारिक सरकारी वेबसाइट https://sewayojan.up.nic.in/ है।"
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "सेवायोजन पोर्टल पर रजिस्ट्रेशन और लॉगिन कैसे करें?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "sewayojan.up.nic.in पर जाकर 'New Account / Jobseeker' विकल्प चुनें, आधार विवरण, मोबाइल नंबर, ईमेल और शैक्षिक योग्यता दर्ज करके OTP से सत्यापन करें। पंजीकरण के बाद User ID और पासवर्ड से लॉगिन करके आउटसोर्सिंग व निजी नौकरियों में आवेदन किया जा सकता है।"
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "क्या सेवायोजन पोर्टल पर रजिस्ट्रेशन के लिए कोई शुल्क लगता है?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "नहीं, सेवायोजन पोर्टल (UP Sewayojan) पर जॉब सीकर रजिस्ट्रेशन पूरी तरह निःशुल्क है।"
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "सेवायोजन पोर्टल रजिस्ट्रेशन के लिए कौन से दस्तावेज़ जरूरी हैं?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "आधार कार्ड, पासपोर्ट साइज फोटो, 10वीं/12वीं/स्नातक अंकतालिका, जाति व निवास प्रमाण पत्र (यदि लागू हो), सक्रिय मोबाइल नंबर और ईमेल आईडी।"
+                },
+            },
+        ],
+    }
+    schemas_html = (
+        f'<script type="application/ld+json">{json.dumps(breadcrumb, ensure_ascii=False)}</script>\n'
+        f'<script type="application/ld+json">{json.dumps(faq_schema, ensure_ascii=False)}</script>'
+    )
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d2847">
+  <title>{esc(page_title)}</title>
+  <meta name="description" content="{esc(meta_desc)}">
+  <meta name="keywords" content="सेवायोजन पोर्टल, UP Sewayojan Portal, sewayojan.up.nic.in, रोजगार संगम UP, Sewayojan registration 2026, UP outsourcing bharti, Sarkari Naukri Wala">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="{esc(canonical)}">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="{esc(canonical)}">
+  <meta property="og:title" content="{esc(page_title)}">
+  <meta property="og:description" content="{esc(meta_desc)}">
+  <meta property="og:image" content="{BASE_URL}/icons/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{esc(page_title)}">
+  <meta name="twitter:description" content="{esc(meta_desc)}">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  {schemas_html}
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+  <header class="bg-[#0d2847] text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="/" class="flex items-center gap-2.5">
+        <img src="/icons/icon-192.png" alt="Sarkari Naukri Wala" class="w-9 h-9 rounded-lg bg-white p-0.5">
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-none">SARKARI NAUKRI WALA <span class="text-amber-400 text-xs">.COM</span></div>
+          <div class="text-[11px] text-blue-200">सरकारी नौकरी वाला - भारत का विश्वसनीय नौकरी पोर्टल</div>
+        </div>
+      </a>
+      <a href="/" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-bold whitespace-nowrap">होम पेज पर जाएं</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
+      <a href="/" class="hover:text-blue-700 font-medium">होम</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold">सेवायोजन पोर्टल 2026 (UP Sewayojan)</span>
+    </nav>
+
+    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">OFFICIAL GUIDE 2026</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0d2847] mt-2 leading-snug">सेवायोजन पोर्टल 2026 (UP Sewayojan) — रजिस्ट्रेशन, लॉगिन, आउटसोर्सिंग भर्ती व रोजगार संगम</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">उत्तर प्रदेश सरकार के <strong>सेवायोजन विभाग (रोजगार संगम)</strong> पोर्टल पर निःशुल्क पंजीकरण करके आप सरकारी आउटसोर्सिंग भर्तियों, रोजगार मेलों और निजी नौकरियों के लिए सीधे ऑनलाइन आवेदन कर सकते हैं।</p>
+      </div>
+
+      <section class="rounded-xl border border-blue-200 overflow-hidden">
+        <div class="bg-blue-800 text-white px-4 py-2.5 font-bold text-sm">महत्वपूर्ण आधिकारिक पोर्टल लिंक (Direct Official Links)</div>
+        <div class="p-4 space-y-3 bg-white text-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="font-bold text-slate-900">UP सेवायोजन पोर्टल (Official Website &amp; Login)</div>
+              <div class="text-xs text-slate-500">sewayojan.up.nic.in — नया पंजीकरण व लॉगिन</div>
+            </div>
+            <a href="https://sewayojan.up.nic.in/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center whitespace-nowrap">आधिकारिक पोर्टल खोलें &rarr;</a>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="font-bold text-slate-900">National Career Service (NCS Portal — All India)</div>
+              <div class="text-xs text-slate-500">ncs.gov.in — केंद्र सरकार का राष्ट्रीय रोजगार पोर्टल</div>
+            </div>
+            <a href="https://www.ncs.gov.in/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-center whitespace-nowrap">NCS पोर्टल देखें &rarr;</a>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900">ताज़ा सरकारी नौकरी, रिजल्ट व एडमिट कार्ड</div>
+              <div class="text-xs text-slate-500">sarkarinaukriwalla.com पर रोज़ाना सत्यापित अपडेट</div>
+            </div>
+            <a href="/" class="px-4 py-2 rounded-lg bg-[#0d2847] hover:bg-slate-800 text-white font-bold text-center whitespace-nowrap">आज की भर्तियां देखें &rarr;</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+        <h2 class="text-xl font-extrabold text-[#0d2847]">सेवायोजन पोर्टल पर रजिस्ट्रेशन कैसे करें? (Step-by-Step)</h2>
+        <ol class="list-decimal list-inside space-y-1.5">
+          <li>आधिकारिक वेबसाइट <strong>sewayojan.up.nic.in</strong> खोलें और <strong>New Account / Jobseeker</strong> चुनें।</li>
+          <li>नाम, मोबाइल नंबर, ईमेल आईडी, यूज़र आईडी और पासवर्ड दर्ज कर OTP से सत्यापन करें।</li>
+          <li>लॉगिन करके <strong>व्यक्तिगत विवरण, पता, शैक्षिक योग्यता और अनुभव</strong> भरें तथा फोटो व हस्ताक्षर अपलोड करें।</li>
+          <li>प्रोफ़ाइल सबमिट होने के बाद <strong>रोजगार पंजीकरण संख्या (Registration No.)</strong> मिल जाएगी और आप आउटसोर्सिंग व रोजगार मेले में आवेदन कर सकेंगे।</li>
+        </ol>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h2 class="font-extrabold text-[#0d2847] mb-2">आवश्यक दस्तावेज़ (Required Documents)</h2>
+          <ul class="list-disc list-inside space-y-1 text-slate-700">
+            <li>आधार कार्ड व सक्रिय मोबाइल नंबर</li>
+            <li>पासपोर्ट साइज फोटो और हस्ताक्षर (JPG)</li>
+            <li>10वीं, 12वीं, स्नातक या तकनीकी योग्यता प्रमाण पत्र</li>
+            <li>निवास व जाति प्रमाण पत्र (यदि लागू हो)</li>
+            <li>ईमेल आईडी व कार्य अनुभव (यदि हो)</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+          <h2 class="font-extrabold text-amber-900 mb-2">अक्सर पूछे जाने वाले सवाल (FAQ)</h2>
+          <ul class="space-y-2 text-slate-700">
+            <li><strong>शुल्क:</strong> जॉब सीकर रजिस्ट्रेशन बिल्कुल निःशुल्क (₹0) है।</li>
+            <li><strong>कौन आवेदन करे?</strong> UP के पात्र युवा (10वीं/12वीं/ITI/स्नातक)।</li>
+            <li><strong>आउटसोर्सिंग भर्ती:</strong> लॉगिन करके <em>Outsource Jobs</em> टैब में जिलेवार पद चुनें।</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="pt-4 border-t border-slate-200">
+        <h2 class="text-lg font-extrabold text-[#0d2847] mb-3">ताज़ा UP एवं केंद्र सरकारी भर्तियां (Live Active Updates)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {jobs_html}
+        </div>
+      </section>
+
+      <p class="text-xs text-slate-500 pt-2 border-t border-slate-100"><strong>अस्वीकरण:</strong> Sarkari Naukri Wala एक स्वतंत्र सूचना पोर्टल है, सेवायोजन विभाग की आधिकारिक वेबसाइट नहीं। किसी भी पंजीकरण या आवेदन से पहले हमेशा <strong>sewayojan.up.nic.in</strong> पर सत्यापन करें।</p>
+    </article>
+  </main>
+
+  <footer class="bg-[#0d2847] text-slate-300 text-xs py-6 mt-10">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>&copy; 2026 <a href="/" class="text-white font-bold hover:underline">Sarkari Naukri Wala (सरकारी नौकरी वाला)</a></div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/about-us/" class="hover:text-amber-300">About Us</a>
+        <a href="/privacy-policy/" class="hover:text-amber-300">Privacy Policy</a>
+        <a href="/disclaimer/" class="hover:text-amber-300">Disclaimer</a>
+        <a href="/contact-us/" class="hover:text-amber-300">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>"""
+
+    with open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page_html)
+    return canonical
+
+
 def main():
     local_csv = sys.argv[1] if len(sys.argv) > 1 else None
     all_rows = fetch_csv_rows(local_csv)
@@ -865,8 +1040,8 @@ def main():
     active_rows = [
         r for r in all_rows
         if (r.get("Title") or "").strip() and (
-            (st := (r.get("Status") or "").strip().lower()) in ("active", "upcoming")
-            or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st or "आगामी" in st
+            (st := (r.get("Status") or "").strip().lower()) == "active"
+            or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st
         )
     ]
     used_slugs = set()
@@ -896,6 +1071,8 @@ def main():
         idx_html = f.read()
 
     legal_urls = generate_legal_pages()
+    sewayojan_url = generate_sewayojan_page(newest_first)
+    idx_html = update_homepage_ctr_meta(idx_html)
     seo_links_marker = "<!-- SEO_STATIC_JOBS_INDEX -->"
     top_jobs = [r for r in newest_first if (r.get("Type") or "").strip().lower() == "job"][:30]
     top_results = [r for r in newest_first if (r.get("Type") or "").strip().lower() in ("result", "admit", "answer_key")][:20]
@@ -920,6 +1097,7 @@ def main():
         f'    <div class="flex flex-wrap gap-x-4 gap-y-1.5">{result_links}</div>\n'
         f'  </div>\n'
         f'  <div class="pt-2 border-t border-slate-700/40 flex flex-wrap gap-x-4 gap-y-1 text-slate-300">' 
+        f'    <a href="/sewayojan-portal/" class="hover:text-amber-300 underline font-semibold">सेवायोजन पोर्टल 2026</a>'
         f'    <a href="/about-us/" class="hover:text-amber-300 underline">About Us</a>' 
         f'    <a href="/privacy-policy/" class="hover:text-amber-300 underline">Privacy Policy</a>' 
         f'    <a href="/terms/" class="hover:text-amber-300 underline">Terms &amp; Conditions</a>' 
@@ -950,10 +1128,12 @@ def main():
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         f'  <url><loc>{BASE_URL}/</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>',
     ]
+    sm_lines.append(f'  <url><loc>{esc(sewayojan_url)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>')
     for loc in legal_urls:
+        if loc == sewayojan_url: continue
         sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
     for loc in existing_urls:
-        if loc in legal_urls: continue
+        if loc in legal_urls or loc == sewayojan_url: continue
         sm_lines.append(f'  <url><loc>{esc(loc)}</loc><lastmod>{TODAY_ISO}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>')
     for r in newest_first:
         rtype = (r.get("Type") or "").strip().lower()
