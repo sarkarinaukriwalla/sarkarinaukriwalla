@@ -86,6 +86,15 @@ def clean_val(val, fallback=""):
     v = str(val or "").strip()
     return v if v and v not in ("-", "N/A", "NA", "लागू नहीं") else fallback
 
+def is_row_active(row):
+    st = (row.get("Status") or "").strip().lower()
+    return st == "active" or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st
+
+
+def is_row_expired(row):
+    st = (row.get("Status") or "").strip().lower()
+    return (not is_row_active(row)) and ("expired" in st or "समाप्त" in st or "closed" in st)
+
 
 def is_bank_related(row):
     text = f"{row.get('Title', '')} {row.get('Department', '')} {row.get('Sector', '')}".lower()
@@ -323,7 +332,7 @@ def build_job_schema(row, slug, page_title, meta_desc):
     }
 
     schemas = [breadcrumb]
-    if rtype == "job":
+    if rtype == "job" and not row.get("_expired"):
         job_schema = {
             "@context": "https://schema.org",
             "@type": "JobPosting",
@@ -506,8 +515,9 @@ def build_static_page(row, slug, related_rows):
     </nav>
 
     <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7">
+      {('<div class="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="font-extrabold text-rose-800 text-sm">आवेदन समाप्त (Application Closed / Expired)</div><div class="text-xs text-rose-700 mt-0.5">इस भर्ती की अंतिम तिथि समाप्त हो चुकी है। नीचे दी गई अभी खुली संबंधित सरकारी भर्तियाँ देखें।</div></div><a href="/" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs text-center whitespace-nowrap">ताज़ा भर्तियाँ देखें &rarr;</a></div>' if row.get("_expired") else "")}
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">{esc(type_badge)}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold {'bg-slate-600' if row.get('_expired') else 'bg-emerald-600'} text-white">{esc('CLOSED' if row.get('_expired') else type_badge)}</span>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">{esc(row['Sector'])}</span>
       </div>
 
@@ -1037,23 +1047,25 @@ def main():
     local_csv = sys.argv[1] if len(sys.argv) > 1 else None
     all_rows = fetch_csv_rows(local_csv)
 
-    active_rows = [
-        r for r in all_rows
-        if (r.get("Title") or "").strip() and (
-            (st := (r.get("Status") or "").strip().lower()) == "active"
-            or "सक्रिय" in st or "आवेदन" in st or "अंतिम तिथि" in st
-        )
-    ]
+    all_named_rows = [r for r in all_rows if (r.get("Title") or "").strip()]
     used_slugs = set()
-    for r in active_rows:
+    active_rows = []
+    archived_rows = []
+    for r in all_named_rows:
         r["slug"] = make_slug(r["Title"], used_slugs)
+        if is_row_active(r):
+            r["_expired"] = False
+            active_rows.append(r)
+        else:
+            r["_expired"] = True
+            archived_rows.append(r)
 
     if os.path.exists(JOBS_DIR):
         shutil.rmtree(JOBS_DIR)
     os.makedirs(JOBS_DIR, exist_ok=True)
 
     newest_first = list(reversed(active_rows))
-    for r in newest_first:
+    for r in newest_first + list(reversed(archived_rows)):
         same_type_sector = [
             x for x in newest_first
             if x["slug"] != r["slug"] and x.get("Type") == r.get("Type") and x.get("Sector") == r.get("Sector")
@@ -1144,7 +1156,7 @@ def main():
     with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(sm_lines))
 
-    print(f"SEO build complete: {len(newest_first)} static pages + sitemap.xml updated.")
+    print(f"SEO build complete: {len(newest_first)} active + {len(archived_rows)} archived (no-404) pages + sitemap.xml updated.")
 
 
 if __name__ == "__main__":
