@@ -109,30 +109,97 @@ def _trim_words(text, max_len=156):
     return cut + "." if cut and cut[-1] not in ".!?" else cut
 
 
-def _short_seo_title(title, max_len=46):
-    """Strip bulky notice/advt parentheticals for crisp SERP <title> under ~62 chars."""
+def _strip_unclosed_parens(text):
+    t = text.strip()
+    if t.count("(") > t.count(")"):
+        t = re.sub(r"\s*\([^)]*$", "", t)
+    return t.strip(" —–-|,(&/")
+
+
+def _short_seo_title(title, max_len=44):
+    """Strip bulky notice/advt parentheticals and avoid orphan '(' for crisp SERP <title>."""
     t = re.sub(r"\s*\([^)]*(?:Advt\.?|Notice|Notification|F\.No\.?|Ref\.?|No\.?|\d{4}/\d+)[^)]*\)", "", title, flags=re.I)
     t = re.sub(r"\s*[—–-]\s*(?:Brief Notice|Short Notice|Offline|Walk-in|Deputation|ISRO RESPOND|Contractual).*$", "", t, flags=re.I)
     t = re.sub(r"\s+", " ", t).strip(" —–-|")
     if len(t) <= max_len:
-        return t
-    cut = t[:max_len].rsplit(" ", 1)[0].strip(" —–-|,(/")
-    return cut if len(cut) >= 20 else t[:max_len].strip()
+        return _strip_unclosed_parens(t)
+    cut = t[:max_len].rsplit(" ", 1)[0]
+    cut = _strip_unclosed_parens(cut)
+    if len(cut) < 18:
+        cut = _strip_unclosed_parens(t[:max_len])
+    return cut
 
 
 def _compact_posts(posts, title):
     if not posts:
         return ""
     m = re.search(r"\b\d{1,3}(?:,\d{2,3})*\b", posts)
-    if m and m.group(0) in title:
+    if m:
+        num = m.group(0)
+        raw_digits = num.replace(",", "")
+        if re.search(rf"\b(?:{re.escape(num)}|{re.escape(raw_digits)})\b", title):
+            return ""
+        return f"{num} Posts"
+    p = posts.strip()
+    return p if len(p) <= 16 and "post" in p.lower() else ""
+
+
+def _extract_date_badge(last_date):
+    """Return a clean short date only when last_date is a real deadline, never 'सक्रिय'/'शीघ्र घोषित'."""
+    if not last_date:
         return ""
-    return f"{m.group(0)} Posts" if m else (posts.strip() if len(posts.strip()) <= 16 else "")
+    ld = last_date.strip()
+    if any(w in ld.lower() for w in ["सक्रिय", "शीघ्र", "जल्द", "active", "soon", "tba", "tbd", "अधिसूचना", "अपडेट", "declared"]):
+        return ""
+    m = re.search(r"\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b", ld)
+    if m:
+        return m.group(0)
+    m_hi = re.search(r"(?:जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर)\s*\d{4}", ld)
+    if m_hi:
+        return m_hi.group(0)
+    return ld if len(ld) <= 12 else ""
+
+
+def _extract_short_qual(qual):
+    """Compress verbose qualification text into a punchy CTR badge."""
+    if not qual:
+        return ""
+    q = qual.lower()
+    if "10th" in q and "iti" in q:
+        return "10th/ITI"
+    if "10th" in q and "12th" in q:
+        return "10th/12th"
+    if "10th" in q and ("grad" in q or "pg" in q):
+        return "10th-Grad"
+    if "12th" in q or "10+2" in q or "intermediate" in q:
+        return "12th Pass"
+    if "10th" in q or "matric" in q:
+        return "10th Pass"
+    if "mbbs" in q or "pg medical" in q or "md/ms" in q:
+        return "PG Medical"
+    if "b.tech" in q or "b.e" in q or "engineering" in q:
+        return "B.Tech/BE"
+    if "iti" in q:
+        return "ITI Pass"
+    if "diploma" in q and "grad" not in q:
+        return "Diploma"
+    if "post graduate" in q or ("pg" in q and "grad" not in q):
+        return "PG"
+    if "graduate" in q or "graduation" in q or "bachelor" in q:
+        return "Graduate"
+    return ""
+
+
+def _clean_short_dept(dept):
+    d = re.sub(r"\s*\([^)]*\)", "", dept or "").strip()
+    return d[:48].rsplit(" ", 1)[0] if len(d) > 52 else d
 
 
 def build_seo_meta(row):
     rtype = (row.get("Type") or "").strip().lower()
     title = clean_val(row.get("Title"), "Govt Job Update 2026")
     dept = clean_val(row.get("Department"), "आधिकारिक विभाग")
+    dept_short = _clean_short_dept(dept) or dept
     posts = clean_val(row.get("Total Posts"))
     qual = clean_val(row.get("Qualification"))
     age = clean_val(row.get("Age Limit"))
@@ -142,13 +209,16 @@ def build_seo_meta(row):
     t_low = title.lower()
     core = _short_seo_title(title, max_len=44)
     posts_short = _compact_posts(posts, core)
+    date_badge = _extract_date_badge(last_date)
+    qual_badge = _extract_short_qual(qual)
+    expired = is_row_expired(row)
 
     if rtype == "result":
         has_res = any(w in t_low for w in ["result", "scorecard", "score card", "merit"])
         hook = "Out: Direct Link & Cutoff" if has_res else "Result Out: Direct Link"
         page_title = f"{core} {hook}"
         bank_kw = "Bank Exam Result 2026, " if is_bank_related(row) else ""
-        res_lead = f"{core} & Scorecard OUT ({dept})!" if has_res else f"{core} Result & Scorecard OUT ({dept})!"
+        res_lead = f"{core} & Scorecard OUT ({dept_short})!" if has_res else f"{core} Result & Scorecard OUT ({dept_short})!"
         meta_desc = _trim_words(
             f"{res_lead} Check roll number wise result, merit list PDF & cutoff marks online."
             f"{f' Posts: {posts_short or posts}.' if posts else ''} Direct official link."
@@ -165,7 +235,7 @@ def build_seo_meta(row):
         hook = f"Out{date_bit}: Download Link" if has_admit else f"Admit Card Out{date_bit}"
         page_title = f"{core} {hook}"
         bank_kw = "Bank Exam Admit Card 2026, " if is_bank_related(row) else ""
-        admit_lead = f"{core} OUT ({dept})." if has_admit else f"{core} Admit Card & Hall Ticket OUT ({dept})."
+        admit_lead = f"{core} OUT ({dept_short})." if has_admit else f"{core} Admit Card & Hall Ticket OUT ({dept_short})."
         meta_desc = _trim_words(
             f"{admit_lead}{f' Exam Date: {exam_date}.' if exam_date else ''} "
             f"Download hall ticket, call letter & exam city slip from direct official link."
@@ -181,9 +251,9 @@ def build_seo_meta(row):
         hook = "PDF Out: Direct Link" if has_key else "Answer Key PDF: Direct Link"
         page_title = f"{core} {hook}"
         bank_kw = "Bank Exam Answer Key 2026, " if is_bank_related(row) else ""
-        key_lead = f"{core} & Response Sheet PDF OUT ({dept})." if has_key else f"{core} Official Answer Key & Response Sheet PDF OUT ({dept})."
+        key_lead = f"{core} & Response Sheet PDF OUT ({dept_short})." if has_key else f"{core} Official Answer Key & Response Sheet PDF OUT ({dept_short})."
         meta_desc = _trim_words(
-            f"{key_lead}{f' Objection Last Date: {last_date}.' if last_date else ''} "
+            f"{key_lead}{f' Objection Last Date: {date_badge}.' if date_badge else ''} "
             f"Check answers & raise objections online via direct official link."
         )
         keywords = f"{title}, {core} answer key pdf, {core} response sheet, {core} objection link, {bank_kw}{dept}, Sarkari Naukri Wala"
@@ -197,39 +267,87 @@ def build_seo_meta(row):
         hook = "PDF: Exam Pattern & Marks" if has_syl else "Syllabus PDF & Exam Pattern"
         page_title = f"{core} {hook}"
         meta_desc = _trim_words(
-            f"Download {core} Official Syllabus & Exam Pattern PDF in Hindi & English ({dept}). "
+            f"Download {core} Official Syllabus & Exam Pattern PDF in Hindi & English ({dept_short}). "
             f"Check topic-wise weightage, marking scheme & preparation details."
         )
         keywords = f"{title}, {core} syllabus pdf, {core} exam pattern, {dept}, Sarkari Naukri Wala"
         short_info = (
             f"{dept} की परीक्षा <strong>{esc(title)}</strong> के लिए आधिकारिक सिलेबस व एग्जाम पैटर्न नीचे दिए गए लिंक से PDF में डाउनलोड करें।"
         )
-    else:
-        has_mock = "up police constable" in title.lower() or "constable-special-security" in title.lower()
-        tail = "Free Mock Test & PDF" if has_mock else (f"Last Date {last_date}" if last_date and len(last_date) <= 12 else "Apply Online")
-        if posts_short and len(f"{core} — {posts_short} | {tail}") <= 68:
-            page_title = f"{core} — {posts_short} | {tail}"
-        else:
-            page_title = f"{core} — {tail}"
-        parts_desc = [f"{core} ({dept})."]
-        if posts:
-            clean_p = posts if "post" in posts.lower() else f"{posts} Posts"
-            parts_desc.append(f"Total: {clean_p}.")
-        if qual:
-            parts_desc.append(f"Qual: {qual}.")
-        if age:
-            parts_desc.append(f"Age: {age}.")
-        if fee:
-            parts_desc.append(f"Fee: {fee}.")
-        if last_date:
-            parts_desc.append(f"Last Date: {last_date}.")
-        if has_mock:
-            parts_desc.append("Free Hindi Mock Test, Practice Set PDF & Official Apply Link.")
-        else:
-            parts_desc.append("Official PDF & Apply Link.")
-        meta_desc = _trim_words(" ".join(parts_desc))
+    elif expired:
+        # Closed/expired job pages keep organic traffic without misleading 'Apply Online' copy
+        facts = [x for x in [posts_short, qual_badge] if x]
+        fact_str = f": {', '.join(facts)}" if facts else ""
+        page_title = f"{core}{fact_str} (Closed)"
+        if len(page_title) < 48:
+            page_title = f"{page_title} — Details & Updates"
+        if len(page_title) > 68:
+            page_title = f"{_short_seo_title(title, max_len=40)}{f' — {posts_short}' if posts_short else ''} (Closed)"
+        closed_note = f" on {date_badge}" if date_badge else ""
+        meta_desc = _trim_words(
+            f"{core} ({dept_short}) — Application closed{closed_note}."
+            f"{f' {posts_short}.' if posts_short else ''}{f' Qual: {qual_badge}.' if qual_badge else ''} "
+            f"View official notice PDF, exam updates & latest active Sarkari Jobs."
+        )
         bank_kw = "Bank Jobs 2026, " if is_bank_related(row) else ""
-        keywords = f"{title}, {core} apply online, {core} notification pdf, {core} last date, {dept}, {row.get('Sector', '')}, {bank_kw}Sarkari Naukri Wala, Govt Jobs 2026"
+        keywords = f"{title}, {core} notification pdf, {core} exam update, {dept}, {row.get('Sector', '')}, {bank_kw}Sarkari Naukri Wala, Sarkari Job 2026"
+        short_info = (
+            f"{dept} की <strong>{esc(title)}</strong> भर्ती के लिए आवेदन प्रक्रिया समाप्त हो चुकी है। "
+            f"नीचे आधिकारिक अधिसूचना विवरण व अन्य सक्रिय सरकारी नौकरियां देखें।"
+        )
+    else:
+        # High-CTR active job title: Core + Posts + Qualification/Deadline + Sarkari Job / Mock Test hook
+        has_mock = "up police constable" in t_low or "constable-special-security" in t_low
+        t_core = _short_seo_title(title, max_len=38)
+        p_tok = _compact_posts(posts, t_core)
+        q_tok = qual_badge
+
+        # Build concise scannable fact segment
+        if p_tok and q_tok:
+            fact = f"{p_tok}, {q_tok}"
+        else:
+            fact = p_tok or q_tok
+
+        if has_mock:
+            tail = "Mock Test"
+        elif date_badge:
+            tail = f"Last {date_badge}"
+        else:
+            tail = "Sarkari Job"
+
+        if fact:
+            candidate = f"{t_core}: {fact} | {tail}"
+            if len(candidate) > 68:
+                candidate = f"{t_core}: {p_tok or q_tok} | {tail}"
+            if len(candidate) > 68:
+                candidate = f"{t_core} — {p_tok or q_tok}"
+            page_title = candidate
+        else:
+            candidate = f"{t_core} — {tail}"
+            if len(candidate) > 68:
+                candidate = f"{t_core} | Apply Online"
+            page_title = candidate
+
+        # High-CTR meta description with action-first framing
+        meta_parts = [f"Sarkari Job: {core} ({dept_short})."]
+        if p_tok:
+            meta_parts.append(f"{p_tok}.")
+        elif posts and len(posts) <= 22:
+            meta_parts.append(f"{posts}.")
+        if q_tok:
+            meta_parts.append(f"Qual: {q_tok}.")
+        if date_badge:
+            meta_parts.append(f"Last Date: {date_badge}.")
+        elif age and len(age) <= 18:
+            meta_parts.append(f"Age: {age}.")
+        if has_mock:
+            meta_parts.append("Apply Online, Official PDF & Free Mock Test.")
+        else:
+            meta_parts.append("Apply Online, Eligibility & Official PDF Link.")
+        meta_desc = _trim_words(" ".join(meta_parts), max_len=158)
+
+        bank_kw = "Bank Jobs 2026, " if is_bank_related(row) else ""
+        keywords = f"{title}, {core} apply online, {core} notification pdf, {core} last date, {dept}, {row.get('Sector', '')}, {bank_kw}Sarkari Job 2026, Sarkari Naukri Wala"
         short_info = (
             f"{dept} द्वारा <strong>{esc(title)}</strong> के लिए आधिकारिक अधिसूचना जारी कर दी गई है। "
             f"पात्र अभ्यर्थी निर्धारित अंतिम तिथि <strong>{esc(last_date or 'अधिसूचना अनुसार')}</strong> से पहले आधिकारिक पोर्टल के माध्यम से आवेदन कर सकते हैं।"
